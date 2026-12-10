@@ -136,12 +136,15 @@ export function generateSlug(input: string | undefined | null): string {
 /**
  * Placeholder for fetching all metadata templates once API details are configured.
  */
+
+/**
+ * Placeholder for fetching all metadata templates.
+ * API integration will be added after verifying the ECOM Admin response.
+ */
 export async function fetchAllTemplates(): Promise<WebTemplate[]> {
-  if (!API_CONFIG.baseUrl || !API_CONFIG.endpoint) {
-    return [];
-  }
   return [];
 }
+
 
 /**
  * Placeholder for fetching a specific page's metadataValues by metadataKey.
