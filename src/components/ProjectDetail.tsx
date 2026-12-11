@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -11,54 +12,26 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-import type { MetadataValues } from "@/types/metadata";
 import type { Project } from "@/types/project";
-import { getFieldValue, getSection } from "@/utils/metadata";
 import { useConsultation } from "./SiteShell";
 
 interface ProjectDetailProps {
   project: Project;
   relatedProjects: Project[];
-  metadata?: MetadataValues | null;
 }
 
 export function ProjectDetail({
   project,
   relatedProjects,
-  metadata,
 }: ProjectDetailProps) {
   const { openConsultation } = useConsultation();
-  const labels = getSection(metadata, "project_detail");
 
-  const backLabel = getFieldValue(labels, "back_label") || "Back to Projects";
-  const aboutKicker =
-    getFieldValue(labels, "about_kicker") || "Project Overview";
-  const aboutHeading =
-    getFieldValue(labels, "about_heading") || "About This Project";
-  const areaLabel = getFieldValue(labels, "area_label") || "Area";
-  const yearLabel = getFieldValue(labels, "year_label") || "Year";
-  const scopeLabel = getFieldValue(labels, "scope_label") || "Scope";
-  const awardLabel = getFieldValue(labels, "award_label") || "Recognition";
-  const highlightsLabel =
-    getFieldValue(labels, "highlights_label") || "Project Highlights";
-  const materialsLabel =
-    getFieldValue(labels, "materials_label") || "Materials";
-  const consultLabel =
-    getFieldValue(labels, "consult_cta_label") || "Discuss a Similar Project";
-  const videoTitle =
-    getFieldValue(labels, "video_title") || "Project Walkthrough";
-  const videoPlaceholder =
-    getFieldValue(labels, "video_placeholder") || "Project video coming soon";
-  const galleryKicker =
-    getFieldValue(labels, "gallery_kicker") || "Visual Portfolio";
-  const galleryHeading =
-    getFieldValue(labels, "gallery_heading") || "Project Gallery";
-  const relatedKicker =
-    getFieldValue(labels, "related_kicker") || "Explore More";
-  const relatedHeading =
-    getFieldValue(labels, "related_heading") || "Related Projects";
-
-  const images = project.gallery.length ? project.gallery : [project.image];
+  const images =
+    project.gallery?.length > 0
+      ? project.gallery
+      : project.image
+        ? [project.image]
+        : [];
 
   const [activeImage, setActiveImage] = useState<number | null>(null);
 
@@ -70,36 +43,46 @@ export function ProjectDetail({
     if (activeImage === null) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setActiveImage(null);
+      if (event.key === "Escape") {
+        setActiveImage(null);
+      }
 
       if (event.key === "ArrowRight") {
-        setActiveImage((current) => ((current ?? 0) + 1) % images.length);
+        setActiveImage((current) =>
+          ((current ?? 0) + 1) % images.length
+        );
       }
 
       if (event.key === "ArrowLeft") {
-        setActiveImage(
-          (current) => ((current ?? 0) + images.length - 1) % images.length,
+        setActiveImage((current) =>
+          ((current ?? 0) + images.length - 1) % images.length
         );
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [activeImage, images.length]);
 
   return (
     <article className="pt-24 sm:pt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
+
+        {/* Back to Projects */}
         <Link
           href="/#portfolio"
           className="inline-flex items-center gap-2 text-sm text-[#736D62] hover:text-[var(--color-terracotta)] mb-5"
         >
           <ArrowLeft size={16} />
-          {backLabel}
+          Back to Projects
         </Link>
 
-        {/* Project hero */}
+        {/* Project Hero */}
         <section className="relative overflow-hidden rounded-[28px] sm:rounded-[36px] min-h-[340px] sm:min-h-[480px] lg:min-h-[590px] flex items-end bg-[#181614]">
+
           {project.image && (
             <img
               src={project.image}
@@ -111,31 +94,36 @@ export function ProjectDetail({
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
           <div className="relative text-white p-6 sm:p-10 lg:p-14 max-w-4xl">
-            <span className="inline-block rounded-full bg-white/15 px-4 py-2 text-xs uppercase tracking-wider mb-4">
-              {project.categoryLabel || project.category}
-            </span>
+
+            {project.category && (
+              <span className="inline-block rounded-full bg-white/15 px-4 py-2 text-xs uppercase tracking-wider mb-4">
+                {project.categoryLabel || project.category}
+              </span>
+            )}
 
             <h1 className="font-display font-bold text-4xl sm:text-6xl lg:text-7xl leading-tight">
               {project.title}
             </h1>
 
-            {(project.location || project.year) && (
+            {project.location && (
               <p className="mt-3 text-sm sm:text-base text-white/90">
-                {[project.location, project.year].filter(Boolean).join(" · ")}
+                {project.location}
               </p>
             )}
+
           </div>
         </section>
 
-        {/* Project information */}
+        {/* Project Overview */}
         <section className="py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+
           <div>
             <span className="text-[var(--color-terracotta)] uppercase tracking-widest text-xs font-bold">
-              {aboutKicker}
+              Project Overview
             </span>
 
             <h2 className="font-display font-bold text-3xl sm:text-5xl mt-3 mb-5">
-              {aboutHeading}
+              About This Project
             </h2>
 
             {project.description && (
@@ -144,79 +132,19 @@ export function ProjectDetail({
               </p>
             )}
 
-            {(project.area ||
-              project.year ||
-              project.scope ||
-              project.award) && (
-              <div className="mt-6 border-t border-[#EAE5DC] pt-5 text-sm space-y-2 text-[#4A453C]">
-                {project.area && (
-                  <p>
-                    {areaLabel}: {project.area}
-                  </p>
-                )}
-                {project.year && (
-                  <p>
-                    {yearLabel}: {project.year}
-                  </p>
-                )}
-                {project.scope && (
-                  <p>
-                    {scopeLabel}: {project.scope}
-                  </p>
-                )}
-                {project.award && (
-                  <p>
-                    {awardLabel}: {project.award}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {project.highlights.length > 0 && (
-              <div className="mt-6 border-t border-[#EAE5DC] pt-5">
-                <h3 className="text-xs uppercase tracking-widest text-[var(--color-terracotta)] font-bold mb-3">
-                  {highlightsLabel}
-                </h3>
-
-                <ul className="space-y-1.5 text-sm text-[#5C564B] list-disc list-inside">
-                  {project.highlights.map((item, index) => (
-                    <li key={index}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {project.materials.length > 0 && (
-              <div className="mt-6 border-t border-[#EAE5DC] pt-5">
-                <h3 className="text-xs uppercase tracking-widest text-[var(--color-terracotta)] font-bold mb-3">
-                  {materialsLabel}
-                </h3>
-
-                <div className="flex flex-wrap gap-2">
-                  {project.materials.map((material, index) => (
-                    <span
-                      key={index}
-                      className="px-3 py-1 rounded-full bg-white border border-[#EAE5DC] text-xs text-[#4A453C]"
-                    >
-                      {material}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <button
               type="button"
               onClick={() => openConsultation(project.title)}
               className="mt-7 bg-[#1C1A17] hover:bg-[var(--color-terracotta)] text-white rounded-full px-6 py-3 text-xs uppercase tracking-wider font-bold inline-flex gap-2 items-center transition-colors cursor-pointer"
             >
-              {consultLabel}
+              Discuss a Similar Project
               <ArrowUpRight size={15} />
             </button>
           </div>
 
-          {/* Project video */}
+          {/* Project Walkthrough */}
           <div className="rounded-[24px] overflow-hidden bg-[#181614] aspect-video relative">
+
             {project.videoUrl ? (
               <video
                 controls
@@ -238,30 +166,35 @@ export function ProjectDetail({
 
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-3 p-5 text-center">
                   <Film size={32} />
+
                   <span className="font-display text-lg font-semibold">
-                    {videoTitle}
+                    Project Walkthrough
                   </span>
+
                   <span className="text-xs text-white/80">
-                    {videoPlaceholder}
+                    Project video coming soon
                   </span>
                 </div>
               </>
             )}
+
           </div>
         </section>
 
-        {/* Project gallery */}
+        {/* Project Gallery */}
         {images.length > 0 && (
           <section className="border-t border-[#EAE5DC] py-14 sm:py-20">
+
             <span className="text-[var(--color-terracotta)] uppercase tracking-widest text-xs font-bold">
-              {galleryKicker}
+              Visual Portfolio
             </span>
 
             <h2 className="font-display font-bold text-3xl sm:text-5xl mt-3 mb-8">
-              {galleryHeading}
+              Project Gallery
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 auto-rows-[220px] sm:auto-rows-[240px] lg:auto-rows-[260px]">
+
               {images.map((image, index) => (
                 <button
                   type="button"
@@ -284,26 +217,29 @@ export function ProjectDetail({
                   />
                 </button>
               ))}
+
             </div>
           </section>
         )}
 
-        {/* Related projects */}
+        {/* Related Projects */}
         {relatedProjects.length > 0 && (
           <section className="border-t border-[#EAE5DC] py-14 sm:py-20">
+
             <span className="text-[var(--color-terracotta)] uppercase tracking-widest text-xs font-bold">
-              {relatedKicker}
+              Explore More
             </span>
 
             <h2 className="font-display font-bold text-3xl sm:text-5xl mt-3 mb-8">
-              {relatedHeading}
+              Related Projects
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
               {relatedProjects.map((item) => (
                 <Link
                   key={item.id}
-                  href={item.projectLink || `/projects/${item.slug}`}
+                  href={`/projects/${item.slug}`}
                   className="bg-white rounded-[28px] p-4 border border-[#EAE5DC] hover:shadow-xl transition group"
                 >
                   <img
@@ -314,10 +250,12 @@ export function ProjectDetail({
                   />
 
                   <div className="flex justify-between gap-3 items-center pt-5 pb-2">
+
                     <div>
                       <p className="text-xs text-[#736D62]">
                         {item.categoryLabel || item.category}
                       </p>
+
                       <h3 className="font-display font-bold text-xl">
                         {item.title}
                       </h3>
@@ -326,15 +264,18 @@ export function ProjectDetail({
                     <span className="bg-[var(--color-terracotta)] rounded-full text-white p-3 shrink-0">
                       <ArrowUpRight size={19} />
                     </span>
+
                   </div>
                 </Link>
               ))}
+
             </div>
           </section>
         )}
+
       </div>
 
-      {/* Gallery lightbox */}
+      {/* Gallery Lightbox */}
       {activeImage !== null && (
         <div
           role="dialog"
@@ -358,7 +299,10 @@ export function ProjectDetail({
             className="absolute left-2 sm:left-5 text-white bg-black/50 rounded-full p-3 cursor-pointer"
             onClick={(event) => {
               event.stopPropagation();
-              setActiveImage((activeImage + images.length - 1) % images.length);
+
+              setActiveImage(
+                (activeImage + images.length - 1) % images.length
+              );
             }}
           >
             <ChevronLeft />
@@ -377,7 +321,10 @@ export function ProjectDetail({
             className="absolute right-2 sm:right-5 text-white bg-black/50 rounded-full p-3 cursor-pointer"
             onClick={(event) => {
               event.stopPropagation();
-              setActiveImage((activeImage + 1) % images.length);
+
+              setActiveImage(
+                (activeImage + 1) % images.length
+              );
             }}
           >
             <ChevronRight />
@@ -388,6 +335,7 @@ export function ProjectDetail({
           </span>
         </div>
       )}
+
     </article>
   );
 }

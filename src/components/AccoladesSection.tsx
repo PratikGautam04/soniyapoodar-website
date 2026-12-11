@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -164,35 +163,28 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
     };
   }, []);
 
-  // Read Accolades metadata.
-  const section = getSection(metadata, "accolades");
+  // Read Awards metadata.
+  const section = getSection(metadata, "awards");
 
   const eyebrow =
     getFieldValue(section, "eyebrow") || "National Honors & Media";
 
-  const heading =
-    getFieldValue(section, "heading") || "Awards &";
+  const heading = getFieldValue(section, "heading") || "Awards &";
 
-  const headingSub =
-    getFieldValue(section, "heading_sub") || "Felicitations";
+  const headingSub = getFieldValue(section, "heading_sub") || "Felicitations";
 
   const description =
     getFieldValue(section, "description") ||
     "Honoured by the Indian Institute of Interior Designers (IIID), Smart Home Expo, national real estate apex bodies, and national broadcast networks.";
 
-  const conferredByLabel =
-    getFieldValue(section, "conferred_by_label") || "Conferred by:";
-
-  const quoteText =
-    getFieldValue(section, "quote_text") || DEFAULT_QUOTE;
+  const quoteText = getFieldValue(section, "quote_text") || DEFAULT_QUOTE;
 
   const quoteAttribution =
-    getFieldValue(section, "quote_attribution") ||
-    DEFAULT_QUOTE_ATTRIBUTION;
+    getFieldValue(section, "quote_attribution") || DEFAULT_QUOTE_ATTRIBUTION;
 
   // Read award cards from metadata.
   const metadataCards = getCardJsonData(
-    getField(section, "accolade_cards")
+    getField(section, "award_cards"),
   ) as AccoladeCard[];
 
   // Use metadata cards when available, otherwise original awards.
@@ -202,9 +194,7 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
       ? metadataCards.map((item, index) => ({
           ...DEFAULT_ACCOLADES[index],
           ...Object.fromEntries(
-            Object.entries(item).filter(
-              ([, value]) => value !== ""
-            )
+            Object.entries(item).filter(([, value]) => value !== ""),
           ),
         }))
       : DEFAULT_ACCOLADES;
@@ -222,9 +212,7 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
     if (isHovered || maxIndex === 0) return;
 
     const interval = window.setInterval(() => {
-      setCurrentIndex((previous) =>
-        previous >= maxIndex ? 0 : previous + 1
-      );
+      setCurrentIndex((previous) => (previous >= maxIndex ? 0 : previous + 1));
     }, 2000);
 
     return () => window.clearInterval(interval);
@@ -250,15 +238,11 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
 
   // Carousel navigation.
   const handlePrev = () => {
-    setCurrentIndex((previous) =>
-      previous <= 0 ? maxIndex : previous - 1
-    );
+    setCurrentIndex((previous) => (previous <= 0 ? maxIndex : previous - 1));
   };
 
   const handleNext = () => {
-    setCurrentIndex((previous) =>
-      previous >= maxIndex ? 0 : previous + 1
-    );
+    setCurrentIndex((previous) => (previous >= maxIndex ? 0 : previous + 1));
   };
 
   // Touch swipe navigation.
@@ -272,10 +256,7 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
   };
 
   const handleTouchEnd = () => {
-    if (
-      touchStartX.current === null ||
-      touchEndX.current === null
-    ) {
+    if (touchStartX.current === null || touchEndX.current === null) {
       return;
     }
 
@@ -299,7 +280,6 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
       className="py-24 bg-[#FAF8F5] text-[#1C1A17] border-t border-[#EAE5DC] overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-6">
-
         {/* Section Heading */}
         <ScrollReveal direction="up" distance={30} duration={750}>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
@@ -312,9 +292,7 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
               <h2 className="font-display text-4xl sm:text-5xl font-bold text-[#1C1A17] tracking-tight">
                 {heading}
                 <br />
-                <span className="font-light text-[#575249]">
-                  {headingSub}
-                </span>
+                <span className="font-light text-[#575249]">{headingSub}</span>
               </h2>
             </div>
 
@@ -356,9 +334,7 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
           <div
             key={currentIndex}
             className={`h-full bg-[#C26647] rounded-full ${
-              !isHovered && maxIndex > 0
-                ? "animate-pulse"
-                : "opacity-40"
+              !isHovered && maxIndex > 0 ? "animate-pulse" : "opacity-40"
             }`}
             style={{
               width: "100%",
@@ -396,7 +372,6 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
                   }}
                 >
                   <div className="bg-white border border-[#EAE5DC] hover:border-[#C26647] rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full group">
-
                     {/* Award Image */}
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EAE5DC]">
                       <img
@@ -469,7 +444,7 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
                       <div className="pt-3 border-t border-[#F2EEE6] flex items-center justify-between text-xs">
                         <div className="truncate pr-2">
                           <span className="text-[10px] text-[#8C867A] uppercase tracking-wider font-semibold block">
-                            {conferredByLabel}
+                            Conferred by:
                           </span>
 
                           {item.organization && (
@@ -511,9 +486,7 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
                 type="button"
                 onClick={() => setCurrentIndex(dotIndex)}
                 aria-label={`Go to slide ${dotIndex + 1}`}
-                aria-current={
-                  currentIndex === dotIndex ? "true" : undefined
-                }
+                aria-current={currentIndex === dotIndex ? "true" : undefined}
                 className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                   currentIndex === dotIndex
                     ? "w-8 bg-[#C26647]"
@@ -525,12 +498,7 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
         )}
 
         {/* Featured Editorial Quote */}
-        <ScrollReveal
-          direction="up"
-          distance={30}
-          duration={800}
-          delay={150}
-        >
+        <ScrollReveal direction="up" distance={30} duration={800} delay={150}>
           <div className="mt-16 p-8 sm:p-10 border border-[#EAE5DC] bg-white rounded-3xl text-center max-w-4xl mx-auto shadow-sm">
             <p className="font-display text-xl sm:text-2xl font-light text-[#1C1A17] leading-relaxed mb-4">
               "{quoteText}"

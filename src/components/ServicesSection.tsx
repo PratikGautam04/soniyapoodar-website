@@ -34,8 +34,6 @@ interface ServiceItem {
   image_alt: string;
   icon_image?: string;
   icon_alt?: string;
-  button_label?: string;
-  button_link?: string;
 }
 
 const DEFAULT_SERVICES: ServiceItem[] = [
@@ -94,6 +92,7 @@ export const ServicesSection = ({ metadata }: ServicesSectionProps) => {
 
   const ctaLabel = ctaButton.label || "Start Project";
 
+  // Service card button label
   const exploreLabel = getFieldValue(section, "explore_label") || "Explore";
 
   // Service cards
@@ -117,8 +116,6 @@ export const ServicesSection = ({ metadata }: ServicesSectionProps) => {
           image_alt: item.image_alt || fallback.image_alt || item.title || "",
           icon_image: item.icon_image || "",
           icon_alt: item.icon_alt || item.title || "",
-          button_label: item.button_label || "",
-          button_link: item.button_link || "",
         };
       })
     : DEFAULT_SERVICES;
@@ -183,8 +180,6 @@ export const ServicesSection = ({ metadata }: ServicesSectionProps) => {
 
               const isExpanded = activeIndex === index;
 
-              const cardLabel = item.button_label || exploreLabel;
-
               return isExpanded ? (
                 /* Expanded Card */
                 <div
@@ -229,25 +224,14 @@ export const ServicesSection = ({ metadata }: ServicesSectionProps) => {
                       {item.description}
                     </p>
 
-                    {item.button_link &&
-                    item.button_link !== "#consultation" ? (
-                      <Link
-                        href={item.button_link}
-                        className="group inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1C1A17] hover:text-[#C26647] transition-colors"
-                      >
-                        <span>{cardLabel}</span>
-                        <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => openConsultation(item.title)}
-                        className="group flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1C1A17] hover:text-[#C26647] transition-colors cursor-pointer"
-                      >
-                        <span>{cardLabel}</span>
-                        <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => openConsultation(item.title)}
+                      className="group flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1C1A17] hover:text-[#C26647] transition-colors cursor-pointer"
+                    >
+                      <span>{exploreLabel}</span>
+                      <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -261,7 +245,7 @@ export const ServicesSection = ({ metadata }: ServicesSectionProps) => {
                     <img
                       src={item.image}
                       alt=""
-                    className="absolute inset-0 w-full h-full object-cover opacity-35 transition-opacity duration-500 pointer-events-none"
+                      className="absolute inset-0 w-full h-full object-cover opacity-35 transition-opacity duration-500 pointer-events-none"
                     />
                   )}
 

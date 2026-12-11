@@ -1,71 +1,93 @@
-import { API_CONFIG } from '@/config/api';
+
+import { API_CONFIG } from "@/config/api";
 import {
   CardItem,
   MetadataField,
   MetadataValues,
   WebTemplate,
-} from '@/types/metadata';
+} from "@/types/metadata";
 
 /**
- * Normalizes section names and field names across case, spaces, underscores, and hyphens.
+ * Normalize section names and field names.
  */
-export function normalizeKey(key: string | undefined | null): string {
-  if (!key) return '';
+export function normalizeKey(
+  key: string | undefined | null
+): string {
+  if (!key) return "";
+
   return key
     .trim()
     .toLowerCase()
-    .replace(/[\s_-]+/g, '_')
-    .replace(/^_+|_+$/g, '');
+    .replace(/[\s_-]+/g, "_")
+    .replace(/^_+|_+$/g, "");
 }
 
 /**
- * Finds a field in a metadata section using one or more candidate key names.
+ * Find a field using one or more possible key names.
  */
 export function getField(
   sectionFields: MetadataField[] | undefined,
   ...keyNames: string[]
 ): MetadataField | undefined {
-  if (!Array.isArray(sectionFields) || keyNames.length === 0) return undefined;
-  const targets = keyNames.map((k) => normalizeKey(k)).filter(Boolean);
+  if (!Array.isArray(sectionFields) || keyNames.length === 0) {
+    return undefined;
+  }
+
+  const targets = keyNames
+    .map((key) => normalizeKey(key))
+    .filter(Boolean);
+
   for (const target of targets) {
-    const match = sectionFields.find((field) => normalizeKey(field.keyName) === target);
+    const match = sectionFields.find(
+      (field) => normalizeKey(field.keyName) === target
+    );
+
     if (match) return match;
   }
+
   return undefined;
 }
 
 /**
- * Retrieves the response value from a field using one or more candidate key names.
+ * Get the response or default value of a field.
  */
 export function getFieldValue(
   sectionFields: MetadataField[] | undefined,
   ...keyNames: string[]
 ): string {
   const field = getField(sectionFields, ...keyNames);
-  if (!field) return '';
-  const value = field.response ?? field.defaultValue ?? '';
-  return typeof value === 'string' ? value : String(value);
+
+  if (!field) return "";
+
+  const value = field.response ?? field.defaultValue ?? "";
+
+  return typeof value === "string" ? value : String(value);
 }
 
 /**
- * Retrieves a section from metadataValues by section name.
+ * Get a section from metadata values.
  */
 export function getSection(
   metadataValues: MetadataValues | null | undefined,
   sectionName: string
 ): MetadataField[] {
-  if (!metadataValues || typeof metadataValues !== 'object') return [];
+  if (!metadataValues || typeof metadataValues !== "object") {
+    return [];
+  }
+
   const target = normalizeKey(sectionName);
+
   const matchingKey = Object.keys(metadataValues).find(
-    (k) => normalizeKey(k) === target
+    (key) => normalizeKey(key) === target
   );
+
   return matchingKey && Array.isArray(metadataValues[matchingKey])
-    ? (metadataValues[matchingKey] ?? [])
+    ? metadataValues[matchingKey] ?? []
     : [];
 }
 
 /**
- * Parses repeatable cards from cardJson (JSON string or array) into plain objects.
+ * Parse repeatable card data from cardJson.
  */
 export function getCardJsonData(
   field: MetadataField | undefined
@@ -73,13 +95,16 @@ export function getCardJsonData(
   if (!field || !field.cardJson) return [];
 
   let items: CardItem[] = [];
-  if (typeof field.cardJson === 'string') {
+
+  if (typeof field.cardJson === "string") {
     try {
       const parsed = JSON.parse(field.cardJson);
+
       if (Array.isArray(parsed)) {
         items = parsed as CardItem[];
       }
-    } catch {
+    } catch (error) {
+      console.error("Failed to parse cardJson:", error);
       return [];
     }
   } else if (Array.isArray(field.cardJson)) {
@@ -88,72 +113,141 @@ export function getCardJsonData(
 
   return items.map((card) => {
     const record: Record<string, string> = {};
+
     if (Array.isArray(card.fields)) {
       for (const item of card.fields) {
         const key = normalizeKey(item.keyName);
+
         if (key) {
-          record[key] = item.response ?? item.defaultValue ?? '';
+          const value = item.response ?? item.defaultValue ?? "";
+          record[key] = String(value);
         }
       }
     }
+
     return record;
   });
 }
 
 /**
- * Parses a button value formatted as "Label|URL" or plain "Label".
+ * Parse button value in LABEL|URL format.
  */
-export function parseButtonValue(value: string | undefined | null): {
+export function parseButtonValue(
+  value: string | undefined | null
+): {
   label: string;
   href: string;
 } {
-  if (!value || typeof value !== 'string') {
-    return { label: '', href: '' };
+  if (!value || typeof value !== "string") {
+    return { label: "", href: "" };
   }
+
   const trimmed = value.trim();
-  if (!trimmed) return { label: '', href: '' };
-  if (trimmed.includes('|')) {
-    const [label, href] = trimmed.split('|').map((part) => part.trim());
-    return { label: label || '', href: href || '' };
+
+  if (!trimmed) {
+    return { label: "", href: "" };
   }
-  return { label: trimmed, href: '' };
+
+  if (trimmed.includes("|")) {
+    const [label, href] = trimmed
+      .split("|")
+      .map((part) => part.trim());
+
+    return {
+      label: label || "",
+      href: href || "",
+    };
+  }
+
+  return {
+    label: trimmed,
+    href: "",
+  };
 }
 
 /**
- * Generates a URL-safe slug from a project title or key.
+ * Generate a URL-friendly slug.
  */
-export function generateSlug(input: string | undefined | null): string {
-  if (!input) return '';
+export function generateSlug(
+  input: string | undefined | null
+): string {
+  if (!input) return "";
+
   return input
     .trim()
     .toLowerCase()
-    .replace(/[\s_]+/g, '-')
-    .replace(/[^a-z0-9-]/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/[\s_]+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 /**
- * Placeholder for fetching all metadata templates once API details are configured.
- */
-
-/**
- * Placeholder for fetching all metadata templates.
- * API integration will be added after verifying the ECOM Admin response.
+ * Fetch all metadata templates from ECOM Admin.
  */
 export async function fetchAllTemplates(): Promise<WebTemplate[]> {
-  return [];
+  const baseUrl = API_CONFIG.BASE_URL.replace(/\/+$/, "");
+  const endpoint = `${baseUrl}${API_CONFIG.METADATA_VALUES_ENDPOINT}`;
+
+  const url = new URL(endpoint);
+
+  url.searchParams.set(
+    "groupCompanyId",
+    API_CONFIG.GROUP_COMPANY_ID
+  );
+
+  try {
+    const response = await fetch(url.toString(), {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        `ECOM Admin API Error: ${response.status} ${response.statusText}`
+      );
+    }
+
+    const data: unknown = await response.json();
+
+    // The API response is expected to contain an array of templates.
+    if (!Array.isArray(data)) {
+      console.error(
+        "Unexpected ECOM Admin API response. Expected an array:",
+        data
+      );
+
+      return [];
+    }
+
+    return data as WebTemplate[];
+  } catch (error) {
+    console.error(
+      "Failed to fetch ECOM Admin templates:",
+      error
+    );
+
+    return [];
+  }
 }
 
-
 /**
- * Placeholder for fetching a specific page's metadataValues by metadataKey.
+ * Fetch one template using its metadata key.
  */
 export async function fetchMetadataTemplate(
   metadataKey: string
 ): Promise<MetadataValues | null> {
   const templates = await fetchAllTemplates();
+
   const target = normalizeKey(metadataKey);
-  const match = templates.find((t) => normalizeKey(t.metadataKey) === target);
-  return match?.metadataValues ?? null;
+
+  const matchingTemplate = templates.find(
+    (template) =>
+      normalizeKey(template.metadataKey) === target
+  );
+
+  return matchingTemplate?.metadataValues ?? null;
 }

@@ -1,22 +1,126 @@
 
 import { notFound } from "next/navigation";
 
-import { getProjectBySlug, PROJECTS } from "@/data/portfolio";
+import { PROJECTS } from "@/data/portfolio";
 import { ProjectDetail } from "@/components/ProjectDetail";
 
+import type { Project } from "@/types/project";
+import type { WebTemplate } from "@/types/metadata";
+
+import {
+  fetchAllTemplates,
+  getSection,
+  getFieldValue,
+  generateSlug,
+} from "@/utils/metadata";
+
 interface ProjectPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{
+    slug: string;
+  }>;
 }
 
-export default async function ProjectPage({ params }: ProjectPageProps) {
+// Convert an ECOM Admin template into a Project object.
+function mapTemplateToProject(
+  template: WebTemplate
+): Project | null {
+  const info = getSection(template.metadataValues, "project_info");
+  const gallerySection = getSection(
+    template.metadataValues,
+    "project_gallery"
+  );
+
+  const title = getFieldValue(info, "title");
+
+  if (!title) return null;
+
+  // Read gallery images from the repeatable card field.
+  const galleryField = gallerySection.find(
+    (field) => field.keyName.toLowerCase() === "gallery_images"
+  );
+
+  let gallery: string[] = [];
+
+  if (galleryField?.cardJson) {
+    try {
+      const cards =
+        typeof galleryField.cardJson === "string"
+          ? JSON.parse(galleryField.cardJson)
+          : galleryField.cardJson;
+
+      if (Array.isArray(cards)) {
+        gallery = cards
+          .map((card) => {
+            const imageField = card.fields?.find(
+              (field: { keyName: string }) =>
+                field.keyName.toLowerCase() === "image"
+            );
+
+            return imageField?.response || "";
+          })
+          .filter(Boolean);
+      }
+    } catch {
+      console.error(`Unable to read gallery images for ${title}`);
+    }
+  }
+
+  return {
+    id: String(template.id),
+    slug: generateSlug(title),
+    title,
+    category: getFieldValue(info, "category"),
+    categoryLabel: getFieldValue(info, "category"),
+    location: getFieldValue(info, "location"),
+    area: "",
+    year: "",
+    image: getFieldValue(info, "image"),
+    imageAlt: getFieldValue(info, "image_alt") || title,
+    gallery,
+    tagline: getFieldValue(info, "tagline"),
+    description: getFieldValue(info, "description"),
+    highlights: [],
+    materials: [],
+    videoUrl: getFieldValue(gallerySection, "video_url"),
+  };
+}
+
+export default async function ProjectPage({
+  params,
+}: ProjectPageProps) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+
+  // Fetch all project templates from ECOM Admin.
+  const templates = await fetchAllTemplates();
+
+  // Select templates that contain project information.
+  const projectTemplates = templates.filter(
+    (template) =>
+      getSection(template.metadataValues, "project_info").length > 0
+  );
+
+  // Convert templates into projects.
+  const apiProjects = projectTemplates
+    .map(mapTemplateToProject)
+    .filter((project): project is Project => project !== null);
+
+  // Find the requested project using its URL slug.
+  const apiProject = apiProjects.find(
+    (project) => project.slug === slug
+  );
+
+  // Use local projects only as a fallback.
+  const project =
+    apiProject || PROJECTS.find((item) => item.slug === slug);
 
   if (!project) {
     notFound();
   }
 
-  const relatedProjects = PROJECTS
+  // Find related projects from ECOM Admin when available.
+  const availableProjects = apiProject ? apiProjects : PROJECTS;
+
+  const relatedProjects = availableProjects
     .filter((item) => item.id !== project.id)
     .sort((a, b) => {
       const aSameCategory = a.category === project.category;

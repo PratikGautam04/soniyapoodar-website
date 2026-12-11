@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -9,8 +10,6 @@ import type { MetadataValues } from "@/types/metadata";
 import type { Project } from "@/types/project";
 import { PROJECTS } from "@/data/portfolio";
 import {
-  getCardJsonData,
-  getField,
   getFieldValue,
   getSection,
   normalizeKey,
@@ -19,15 +18,8 @@ import { ScrollReveal } from "./ScrollReveal";
 
 interface ProjectShowcaseProps {
   metadata?: MetadataValues | null;
+  projects?: Project[];
 }
-
-const DEFAULT_FILTERS = [
-  { label: "All Projects", filter_id: "all" },
-  { label: "Institutional", filter_id: "institutional" },
-  { label: "Health Care", filter_id: "healthcare" },
-  { label: "Hospitality", filter_id: "hospitality" },
-  { label: "Residence", filter_id: "residential" },
-];
 
 function generateSlug(value: string) {
   return value
@@ -37,57 +29,17 @@ function generateSlug(value: string) {
     .replace(/^-|-$/g, "");
 }
 
-function getMetadataProjects(
-  metadata: MetadataValues | null | undefined,
-): Project[] {
-  const section = getSection(metadata, "projects");
-  const cards = getCardJsonData(getField(section, "project_cards"));
-
-  return cards
-    .map((card, index) => {
-      const slug = generateSlug(
-        card.slug || card.title || `project-${index + 1}`,
-      );
-
-      return {
-        id: card.id || slug,
-        slug,
-        title: card.title || "",
-        category: card.category || "",
-        categoryLabel: card.category_label || card.category || "",
-        location: card.location || "",
-        area: card.area || "",
-        year: card.year || "",
-        image: card.image || "",
-        imageAlt: card.image_alt || card.title || "",
-        gallery: (card.gallery_images || card.gallery || "")
-          .split(/[|,]/)
-          .map((image) => image.trim())
-          .filter(Boolean),
-        tagline: card.tagline || "",
-        description: card.description || "",
-        highlights: (card.highlights || "")
-          .split(/[|,]/)
-          .map((item) => item.trim())
-          .filter(Boolean),
-        materials: (card.materials || "")
-          .split(/[|,]/)
-          .map((item) => item.trim())
-          .filter(Boolean),
-        scope: card.scope || "",
-        award: card.award || "",
-        videoUrl: card.video_url || "",
-        projectLink: card.project_link || "",
-      };
-    })
-    .filter((project) => project.title && project.image);
-}
-
-export function ProjectShowcase({ metadata }: ProjectShowcaseProps) {
+export function ProjectShowcase({
+  metadata,
+  projects: projectTemplates,
+}: ProjectShowcaseProps) {
   const section = getSection(metadata, "projects");
 
-  const metadataProjects = getMetadataProjects(metadata);
-  const projects = metadataProjects.length ? metadataProjects : PROJECTS;
+  // Use supplied project templates; retain existing projects as fallback.
+  const projects =
+    projectTemplates && projectTemplates.length > 0
+      ? projectTemplates
+      : PROJECTS;
 
   const eyebrow =
     getFieldValue(section, "eyebrow") || "Architectural Portfolio";
@@ -103,8 +55,25 @@ export function ProjectShowcase({ metadata }: ProjectShowcaseProps) {
 
   const emptyMessage = "No projects available.";
 
-  const metadataFilters = getCardJsonData(getField(section, "filter_tabs"));
-  const filterTabs = metadataFilters.length ? metadataFilters : DEFAULT_FILTERS;
+  // Generate unique category tabs from project templates.
+  const categories = Array.from(
+    new Map(
+      projects
+        .filter((project) => project.category)
+        .map((project) => [
+          normalizeKey(project.category),
+          {
+            label: project.categoryLabel || project.category,
+            filter_id: project.category,
+          },
+        ]),
+    ).values(),
+  );
+
+  const filterTabs = [
+    { label: "All Projects", filter_id: "all" },
+    ...categories,
+  ];
 
   const [activeFilter, setActiveFilter] = useState("all");
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -206,7 +175,9 @@ export function ProjectShowcase({ metadata }: ProjectShowcaseProps) {
               <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-tight">
                 {heading}
                 <br />
-                <span className="font-light text-[#575249]">{headingSub}</span>
+                <span className="font-light text-[#575249]">
+                  {headingSub}
+                </span>
               </h2>
             </div>
 
@@ -242,24 +213,20 @@ export function ProjectShowcase({ metadata }: ProjectShowcaseProps) {
 
         <ScrollReveal direction="up" distance={20} duration={700} delay={100}>
           <div className="flex flex-wrap items-center gap-2.5 mb-8">
-            {filterTabs.map((tab, index) => {
-              const filterId = tab.filter_id || "all";
-
-              return (
-                <button
-                  key={`${filterId}-${index}`}
-                  type="button"
-                  onClick={() => setActiveFilter(filterId)}
-                  className={`px-5 py-2 text-xs font-semibold uppercase tracking-wider rounded-full transition-all ${
-                    normalizeKey(activeFilter) === normalizeKey(filterId)
-                      ? "bg-[#1C1A17] text-white shadow-sm"
-                      : "bg-white border border-[#EAE5DC] text-[#4A453C] hover:border-[var(--color-terracotta)] hover:text-[var(--color-terracotta)]"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+            {filterTabs.map((tab) => (
+              <button
+                key={tab.filter_id}
+                type="button"
+                onClick={() => setActiveFilter(tab.filter_id)}
+                className={`px-5 py-2 text-xs font-semibold uppercase tracking-wider rounded-full transition-all ${
+                  normalizeKey(activeFilter) === normalizeKey(tab.filter_id)
+                    ? "bg-[#1C1A17] text-white shadow-sm"
+                    : "bg-white border border-[#EAE5DC] text-[#4A453C] hover:border-[var(--color-terracotta)] hover:text-[var(--color-terracotta)]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </ScrollReveal>
 
@@ -286,16 +253,15 @@ export function ProjectShowcase({ metadata }: ProjectShowcaseProps) {
                 >
                   {filteredProjects.map((project, index) => {
                     const slug = project.slug || generateSlug(project.title);
-                    const href = project.projectLink || `/projects/${slug}`;
 
                     return (
                       <div
-                        key={`${project.id}-${index}`}
+                        key={project.id || slug}
                         className="shrink-0 px-3"
                         style={{ width: `${100 / itemsPerView}%` }}
                       >
                         <Link
-                          href={href}
+                          href={`/projects/${slug}`}
                           className="bg-white border border-[#EAE5DC] hover:border-[var(--color-terracotta)]/50 rounded-[28px] sm:rounded-[32px] p-4 sm:p-5 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full group"
                         >
                           <div className="relative aspect-[16/11] w-full rounded-2xl sm:rounded-[22px] overflow-hidden bg-[#E8E2D8] mb-5">
