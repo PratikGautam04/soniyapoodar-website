@@ -199,12 +199,17 @@ export const Hero: React.FC<HeroProps> = ({ metadata }) => {
                   </button>
                 )}
 
-                {/* Watch Reel: opens the client-provided video URL */}
-                {secondaryButtonLabel && watchReelUrl && (
+                {/* Watch Reel button: always visible */}
+                {secondaryButtonLabel && (
                   <a
-                    href={watchReelUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={watchReelUrl || undefined}
+                    target={watchReelUrl ? "_blank" : undefined}
+                    rel={watchReelUrl ? "noopener noreferrer" : undefined}
+                    onClick={(event) => {
+                      if (!watchReelUrl) {
+                        event.preventDefault();
+                      }
+                    }}
                     className="group px-5 py-3.5 bg-white border border-[#E2DDD3] hover:border-[#C26647] text-[#1C1A17] hover:text-[#C26647] text-xs font-semibold tracking-wider uppercase rounded-full flex items-center gap-3 transition-all shadow-xs"
                   >
                     <div className="w-7 h-7 rounded-full bg-[#F5F2EB] group-hover:bg-[#C26647] flex items-center justify-center transition-colors">

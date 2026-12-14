@@ -1,8 +1,5 @@
-
-import { SITE_CONFIG } from "@/config/site";
 import {
   fetchAllTemplates,
-  fetchMetadataTemplate,
   getSection,
   getFieldValue,
   generateSlug,
@@ -22,33 +19,31 @@ import { AccoladesSection } from "@/components/AccoladesSection";
 import { ContactSection } from "@/components/ContactSection";
 
 export default async function HomePage() {
-  // Fetch all templates from ECOM Admin.
+  // Fetch all metadata templates from ECOM Admin.
   const templates = await fetchAllTemplates();
 
-  // Fetch the homepage template if it exists.
-  const homeTemplate = templates.find(
+  // Find the main website template using its Hero section.
+  const websiteTemplate = templates.find(
+    (template) => getSection(template.metadataValues, "hero").length > 0,
+  );
+
+  // Metadata for all main website sections.
+  const metadata = websiteTemplate?.metadataValues ?? null;
+
+  // Find individual project templates.
+  const projectTemplates = templates.filter(
     (template) =>
-      template.metadataKey?.toLowerCase() ===
-      SITE_CONFIG.metadataKeys.home.toLowerCase()
+      getSection(template.metadataValues, "project_info").length > 0,
   );
 
-  // Use homepage metadata when available.
-  const metadata =
-    homeTemplate?.metadataValues ??
-    (await fetchMetadataTemplate(SITE_CONFIG.metadataKeys.home));
-
-  // Project templates are individual templates.
-  const projectTemplates = templates.filter((template) =>
-    getSection(template.metadataValues, "project_info").length > 0
-  );
-
-  // Convert project templates into the Project format.
+  // Convert ECOM Admin project templates into Project objects.
   const projects: Project[] = projectTemplates
-  .map((template): Project | null => {
+    .map((template): Project | null => {
       const info = getSection(template.metadataValues, "project_info");
+
       const gallerySection = getSection(
         template.metadataValues,
-        "project_gallery"
+        "project_gallery",
       );
 
       const title = getFieldValue(info, "title");
@@ -56,11 +51,10 @@ export default async function HomePage() {
       if (!title) return null;
 
       const category = getFieldValue(info, "category");
-      const slug = generateSlug(title);
 
+      // Read project gallery images.
       const galleryField = gallerySection.find(
-        (field) =>
-          field.keyName.toLowerCase() === "gallery_images"
+        (field) => field.keyName.toLowerCase() === "gallery_images",
       );
 
       let gallery: string[] = [];
@@ -77,7 +71,7 @@ export default async function HomePage() {
               .map((card) => {
                 const imageField = card.fields?.find(
                   (field: { keyName: string }) =>
-                    field.keyName.toLowerCase() === "image"
+                    field.keyName.toLowerCase() === "image",
                 );
 
                 return imageField?.response || "";
@@ -85,20 +79,13 @@ export default async function HomePage() {
               .filter(Boolean);
           }
         } catch {
-          console.error(
-            `Unable to read gallery images for ${title}`
-          );
+          console.error(`Unable to read gallery images for ${title}`);
         }
       }
 
-      const videoUrl = getFieldValue(
-        gallerySection,
-        "video_url"
-      );
-
       return {
         id: String(template.id),
-        slug,
+        slug: generateSlug(title),
         title,
         category,
         categoryLabel: category,
@@ -112,18 +99,19 @@ export default async function HomePage() {
         description: getFieldValue(info, "description"),
         highlights: [],
         materials: [],
-        videoUrl,
+        videoUrl: getFieldValue(gallerySection, "video_url"),
       };
     })
     .filter((project): project is Project => project !== null);
 
-  // Use the first project template's Projects section as homepage
-  // Projects heading metadata when a separate home template is absent.
-  const projectsMetadata =
-    metadata ??
-    (projectTemplates.length > 0
-      ? projectTemplates[0].metadataValues
-      : null);
+  // Find the template containing the Projects section.
+  // Keep this separate from the main website metadata.
+  const projectsTemplate =
+    templates.find(
+      (template) => getSection(template.metadataValues, "projects").length > 0,
+    ) ?? projectTemplates[0];
+
+  const projectsMetadata = projectsTemplate?.metadataValues ?? null;
 
   return (
     <>
@@ -133,12 +121,7 @@ export default async function HomePage() {
       <StudioDifference metadata={metadata} />
       <ServicesSection metadata={metadata} />
       <TestimonialsSection metadata={metadata} />
-
-      <ProjectShowcase
-        metadata={projectsMetadata}
-        projects={projects}
-      />
-
+      <ProjectShowcase metadata={projectsMetadata} projects={projects} />
       <PartnersBanner metadata={metadata} />
       <AccoladesSection metadata={metadata} />
       <ContactSection metadata={metadata} />
