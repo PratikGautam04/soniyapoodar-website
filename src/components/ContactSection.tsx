@@ -79,6 +79,7 @@ interface DirectAtelier {
   whatsapp_label?: string;
   whatsapp_number?: string;
   chat_button_label?: string;
+  whatsapp_message?: string;
 }
 
 interface SocialLink {
@@ -88,10 +89,10 @@ interface SocialLink {
 
 interface OfficialPortals {
   title?: string;
-  instagram_one?: SocialLink;
-  instagram_two?: SocialLink;
-  sash?: SocialLink;
-  website?: SocialLink;
+  instagram_one_url?: string;
+  instagram_two_url?: string;
+  sparkle_url?: string;
+  global_url?: string;
 }
 
 const DEFAULT_PROJECT_TYPES = [
@@ -154,26 +155,16 @@ const DEFAULT_DIRECT: DirectAtelier = {
   whatsapp_label: "WhatsApp Atelier",
   whatsapp_number: "+91 9819153480",
   chat_button_label: "Chat",
+  whatsapp_message:
+    "Hello Soniya Potdarr Design Studio, I would like to discuss an architectural project.",
 };
 
 const DEFAULT_PORTALS: OfficialPortals = {
   title: "Official Digital Portals",
-  instagram_one: {
-    account_name: "@soniya_potdarr",
-    url: "https://www.instagram.com/soniya_potdarr/",
-  },
-  instagram_two: {
-    account_name: "@soniyapotdarrofficial",
-    url: "https://www.instagram.com/soniyapotdarrofficial/",
-  },
-  sash: {
-    account_name: "SASH Design",
-    url: "",
-  },
-  website: {
-    account_name: "Official Website",
-    url: "https://www.soniyapotdarr.com/",
-  },
+  instagram_one_url: "https://www.instagram.com/soniya_potdarr/",
+  instagram_two_url: "https://www.instagram.com/soniyapotdarrofficial/",
+  sparkle_url: "",
+  global_url: "https://www.soniyapotdarr.com/",
 };
 
 export function ContactSection({ metadata, initialData }: ContactSectionProps) {
@@ -200,11 +191,12 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
 
   // Read dropdown options from the consultation card metadata.
   // Expected value: a JSON array of option strings.
-  const projectTypeOptions = (() => {
-    const value = form.project_typology_options;
+  // Read project typology options from metadata.
+const projectTypeOptions = (() => {
+  const value = form.project_typology_options;
 
-    if (!value) return DEFAULT_PROJECT_TYPES;
-
+  if (value?.trim()) {
+    // First support JSON array values.
     try {
       const parsed = JSON.parse(value);
 
@@ -214,14 +206,36 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
           .map((item) => item.trim())
           .filter(Boolean);
 
-        return options.length ? options : DEFAULT_PROJECT_TYPES;
+        if (options.length > 0) {
+          return [...new Set(options)];
+        }
       }
     } catch {
-      // Keep the default options if the metadata value is invalid.
-    }
+      // Also support comma-separated values.
+      const options = value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
 
-    return DEFAULT_PROJECT_TYPES;
-  })();
+      if (options.length > 0) {
+        return [...new Set(options)];
+      }
+    }
+  }
+
+  // Support repeatable Card metadata with option_label.
+  const optionCards = getCardJsonData(
+    getField(section, "project_typology_options")
+  );
+
+  const cardOptions = optionCards
+    .map((card) => String(card.option_label || "").trim())
+    .filter(Boolean);
+
+  return cardOptions.length > 0
+    ? [...new Set(cardOptions)]
+    : DEFAULT_PROJECT_TYPES;
+})();
 
   const firstProjectType =
     projectTypeOptions.includes(initialData?.projectType || "")
@@ -305,36 +319,32 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
 
   const cleanPhoneNumber = (number: string) => number.replace(/\D/g, "");
 
-  const whatsappMessage =
-    "Hello Soniya Potdarr Design Studio, I would like to discuss an architectural project.";
+  const whatsappMessage =direct.whatsapp_message || DEFAULT_DIRECT.whatsapp_message!;
 
   // Platform names and icons are fixed. Account names and URLs come from metadata.
-  const socialLinks = [
-    {
-      label: "Instagram",
-      account: portals.instagram_one?.account_name,
-      url: portals.instagram_one?.url,
-      icon: Instagram,
-    },
-    {
-      label: "Instagram",
-      account: portals.instagram_two?.account_name,
-      url: portals.instagram_two?.url,
-      icon: Instagram,
-    },
-    {
-      label: "SASH Design",
-      account: portals.sash?.account_name,
-      url: portals.sash?.url,
-      icon: Sparkles,
-    },
-    {
-      label: "Website",
-      account: portals.website?.account_name,
-      url: portals.website?.url,
-      icon: Globe,
-    },
-  ];
+  // Read all four portal URLs directly from metadata.
+const socialLinks = [
+  {
+    label: "Instagram",
+    url: portals.instagram_one_url,
+    icon: Instagram,
+  },
+  {
+    label: "Instagram",
+    url: portals.instagram_two_url,
+    icon: Instagram,
+  },
+  {
+    label: "SASH Design",
+    url: portals.sparkle_url,
+    icon: Sparkles,
+  },
+  {
+    label: "Website",
+    url: portals.global_url,
+    icon: Globe,
+  },
+];
 
   return (
     <section
@@ -693,7 +703,7 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
                   <div className="space-y-3 text-xs text-[#38342D]">
                     {socialLinks.map((social, index) => {
                       const Icon = social.icon;
-                      const displayName = social.account || social.label;
+                     const displayName = social.url || social.label;
 
                       return (
                         <div

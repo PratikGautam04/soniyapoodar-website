@@ -37,21 +37,31 @@ const cormorant = Cormorant_Garamond({
 export async function generateMetadata(): Promise<Metadata> {
   const metadata = await fetchMetadataTemplate(SITE_CONFIG.metadataKeys.home);
   const seoSection = getSection(metadata, "seo");
-  const title =getFieldValue(seoSection, "meta_title") || SITE_CONFIG.defaultTitle;
-  const description = getFieldValue(seoSection, "meta_description");
-  const ogTitle = getFieldValue(seoSection, "og_title") || title;
-  const ogDescription =getFieldValue(seoSection, "og_description") || description;
+  const heroSection = getSection(metadata, "hero");
+
+  const title =
+    getFieldValue(seoSection, "meta_title") || SITE_CONFIG.defaultTitle;
+  const description =
+    getFieldValue(seoSection, "meta_description") ||
+    getFieldValue(heroSection, "description") ||
+    "We don't just build structures; we curate atmospheres. Organic forms meeting brutalist precision and contemporary Indian luxury.";
+  const rawKeywords = getFieldValue(seoSection, "meta_keywords");
+  const keywords = rawKeywords
+    ? rawKeywords
+        .split(",")
+        .map((keyword) => keyword.trim())
+        .filter(Boolean)
+    : undefined;
   const ogImage = getFieldValue(seoSection, "og_image");
-  const canonicalUrl = getFieldValue(seoSection, "canonical_url") || "/";
+
+  const siteUrl = SITE_CONFIG.siteUrl.replace(/\/+$/, "");
 
   return {
-    ...(SITE_CONFIG.siteUrl
-      ? { metadataBase: new URL(SITE_CONFIG.siteUrl) }
-      : {}),
+    ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
 
     title,
-
-    ...(description ? { description } : {}),
+    description,
+    ...(keywords && keywords.length > 0 ? { keywords } : {}),
 
     // Static favicon
     icons: {
@@ -59,20 +69,21 @@ export async function generateMetadata(): Promise<Metadata> {
     },
 
     alternates: {
-      canonical: canonicalUrl,
+      canonical: "/",
     },
 
     openGraph: {
-      title: ogTitle,
-      ...(ogDescription ? { description: ogDescription } : {}),
+      title,
+      description,
+      url: "/",
       type: "website",
-      ...(ogImage ? { images: [{ url: ogImage, alt: ogTitle }] } : {}),
+      ...(ogImage ? { images: [{ url: ogImage, alt: title }] } : {}),
     },
 
     twitter: {
       card: "summary_large_image",
-      title: ogTitle,
-      ...(ogDescription ? { description: ogDescription } : {}),
+      title,
+      description,
       ...(ogImage ? { images: [ogImage] } : {}),
     },
   };

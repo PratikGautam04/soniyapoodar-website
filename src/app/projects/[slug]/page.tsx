@@ -1,6 +1,8 @@
 
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { SITE_CONFIG } from "@/config/site";
 import { PROJECTS } from "@/data/portfolio";
 import { ProjectDetail } from "@/components/ProjectDetail";
 
@@ -82,6 +84,78 @@ function mapTemplateToProject(
     highlights: [],
     materials: [],
     videoUrl: getFieldValue(gallerySection, "video_url"),
+  };
+}
+
+export async function generateMetadata({
+  params,
+}: ProjectPageProps): Promise<Metadata> {
+  const { slug } = await params;
+
+  const templates = await fetchAllTemplates();
+  const matchedTemplate = templates.find((template) => {
+    const info = getSection(template.metadataValues, "project_info");
+    if (info.length === 0) return false;
+
+    const title = getFieldValue(info, "title");
+    return Boolean(title && generateSlug(title) === slug);
+  });
+
+  const apiProject = matchedTemplate
+    ? mapTemplateToProject(matchedTemplate)
+    : null;
+  const project =
+    apiProject || PROJECTS.find((item) => item.slug === slug);
+
+  if (!project) {
+    notFound();
+  }
+
+  const seoSection = matchedTemplate
+    ? getSection(matchedTemplate.metadataValues, "seo")
+    : [];
+
+  const title =
+    getFieldValue(seoSection, "meta_title") ||
+    `${project.title} | ${SITE_CONFIG.defaultTitle}`;
+  const description =
+    getFieldValue(seoSection, "meta_description") ||
+    project.description ||
+    project.tagline;
+  const rawKeywords = getFieldValue(seoSection, "meta_keywords");
+  const keywords = rawKeywords
+    ? rawKeywords
+        .split(",")
+        .map((keyword) => keyword.trim())
+        .filter(Boolean)
+    : undefined;
+  const ogImage = getFieldValue(seoSection, "og_image") || project.image;
+
+  const projectPath = `${SITE_CONFIG.projectRoutePrefix}/${project.slug}`;
+
+  return {
+    title,
+    ...(description ? { description } : {}),
+    ...(keywords && keywords.length > 0 ? { keywords } : {}),
+
+    alternates: {
+      canonical: projectPath,
+    },
+
+    openGraph: {
+      title,
+      ...(description ? { description } : {}),
+      url: projectPath,
+      type: "article",
+      ...(ogImage ? { images: [{ url: ogImage, alt: title }] } : {}),
+    },
+
+    twitter: {
+      card: "summary_large_image",
+      title,
+      ...(description ? { description } : {}),
+      ...(ogImage ? { images: [ogImage] } : {}),
+    },
   };
 }
 
