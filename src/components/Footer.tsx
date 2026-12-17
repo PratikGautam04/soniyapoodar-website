@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -25,11 +26,11 @@ interface FeaturedWork {
 }
 
 interface StudioAddress {
-  label?: string;
+  name?: string;
   address?: string;
 }
 
-const DEFAULT_NAVIGATION: FooterLink[] = [
+const NAVIGATION_LINKS: FooterLink[] = [
   { label: "Home", link: "#home" },
   { label: "About Us", link: "#about" },
   { label: "Awards", link: "#accolades" },
@@ -48,11 +49,11 @@ const DEFAULT_FEATURED_WORKS: FeaturedWork[] = [
 
 const DEFAULT_STUDIOS: StudioAddress[] = [
   {
-    label: "Mumbai Studio:",
+    name: "Mumbai Studio:",
     address: "Dosti Shoppee Link Mall, Wadala East, Mumbai 400037",
   },
   {
-    label: "Belgavi Studio:",
+    name: "Belgavi Studio:",
     address: "Shivabasava Nagar, Belgavi, Karnataka 590010",
   },
 ];
@@ -60,44 +61,29 @@ const DEFAULT_STUDIOS: StudioAddress[] = [
 export function Footer({ metadata }: FooterProps) {
   const footerSection = getSection(metadata, "footer");
 
-  // Brand information
-  const logoImage = getFieldValue(footerSection, "logo_image") || "/logo.png";
-  const logoAlt =
-    getFieldValue(footerSection, "logo_alt") || "Soniya Potdarr logo";
-
-  const brandName =
-    getFieldValue(footerSection, "brand_name") || "Soniya Potdarr";
-
-  const brandSubtitle =
-    getFieldValue(footerSection, "brand_subtitle") ||
-    "Architecture & Interior Studio";
-
+  // Dynamic brand description
   const description =
     getFieldValue(footerSection, "description") ||
     "Crafting landmark convention auditoriums, palatial hospitality sanctuaries, biophilic wellness retreats, and bespoke private residences across Mumbai, Belgavi, and Pan-India.";
 
-  const sashNote =
-    getFieldValue(footerSection, "sash_note") ||
+  const featuredText =
+    getFieldValue(footerSection, "featured_text") ||
     "Featuring SASH DESIGN Bespoke Luxury Art.";
 
-  // Navigation
-  const navigationTitle =
-    getFieldValue(footerSection, "navigation_title") || "Navigation";
+  // Navigation remains static
+  const navigationLinks = NAVIGATION_LINKS;
 
-  const metadataNavigation = getCardJsonData(
-    getField(footerSection, "navigation_links"),
-  ) as FooterLink[];
+  // Featured Works
+  const featuredWorksField = getField(
+    footerSection,
+    "featured_work_cards"
+  );
 
-  const navigationLinks = metadataNavigation.length
-    ? metadataNavigation
-    : DEFAULT_NAVIGATION;
-
-  // Featured works
   const featuredWorksTitle =
-    getFieldValue(footerSection, "featured_works_title") || "Featured Works";
+    featuredWorksField?.fieldLabel || "Featured Works";
 
   const metadataWorks = getCardJsonData(
-    getField(footerSection, "featured_works"),
+    featuredWorksField
   ) as FeaturedWork[];
 
   const featuredWorks = metadataWorks.length
@@ -105,33 +91,29 @@ export function Footer({ metadata }: FooterProps) {
     : DEFAULT_FEATURED_WORKS;
 
   // Studio information
+  const studioField = getField(
+    footerSection,
+    "studio_cards"
+  );
+
   const studiosTitle =
-    getFieldValue(footerSection, "studios_title") || "Our Studios";
+    studioField?.fieldLabel || "Our Studios";
 
   const metadataStudios = getCardJsonData(
-    getField(footerSection, "studio_addresses"),
+    studioField
   ) as StudioAddress[];
 
   const studioAddresses = metadataStudios.length
     ? metadataStudios
     : DEFAULT_STUDIOS;
 
-  // Contact and social links
-  const phone = getFieldValue(footerSection, "phone") || "+91 9819153480";
-  const email =
-    getFieldValue(footerSection, "email") || "soniyapotdarr@gmail.com";
-
-  const instagramUrl =
-    getFieldValue(footerSection, "instagram_url") ||
-    "https://instagram.com/soniyapotdarrofficial/";
-
-  // Footer bottom content
-  const copyrightText =
-    getFieldValue(footerSection, "copyright_text") ||
-    `© ${new Date().getFullYear()} Soniya Potdarr Design Studio.All rights reserved.`;
-
-  const backToTopLabel =
-    getFieldValue(footerSection, "back_to_top_label") || "Back to Top";
+  // Dynamic contact and social links
+  const phone = getFieldValue(footerSection, "phone_number");
+  const email = getFieldValue(footerSection, "email");
+  const instagramUrl = getFieldValue(
+    footerSection,
+    "instagram_url"
+  );
 
   const scrollToTop = () => {
     window.scrollTo({
@@ -144,23 +126,24 @@ export function Footer({ metadata }: FooterProps) {
     <footer className="bg-[var(--color-dark-bg)] text-white border-t border-[#26231F] py-16">
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-14 border-b border-[#292520]">
+
           {/* Brand Information */}
           <div className="md:col-span-4 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-3 mb-3">
                 <img
-                  src={logoImage}
-                  alt={logoAlt}
+                  src="/logo.png"
+                  alt="Soniya Potdarr logo"
                   className="w-9 h-9 object-contain shrink-0 invert"
                 />
 
                 <span className="font-display tracking-[0.14em] text-2xl font-bold uppercase text-white">
-                  {brandName}
+                  Soniya Potdarr
                 </span>
               </div>
 
               <span className="text-xs tracking-[0.25em] text-[var(--color-terracotta)] uppercase block mb-4 font-semibold">
-                {brandSubtitle}
+                Architecture & Interior Studio
               </span>
 
               <p className="text-xs text-[#9E988D] leading-relaxed max-w-sm mb-6">
@@ -168,13 +151,15 @@ export function Footer({ metadata }: FooterProps) {
               </p>
             </div>
 
-            <div className="text-[11px] text-[#807A70]">{sashNote}</div>
+            <div className="text-[11px] text-[#807A70]">
+              {featuredText}
+            </div>
           </div>
 
           {/* Navigation Links */}
           <div className="md:col-span-2">
             <h4 className="font-display text-xs uppercase tracking-widest text-white font-bold mb-4">
-              {navigationTitle}
+              Navigation
             </h4>
 
             <ul className="space-y-2.5 text-xs text-[#A8A296]">
@@ -199,7 +184,9 @@ export function Footer({ metadata }: FooterProps) {
 
             <ul className="space-y-2.5 text-xs text-[#A8A296]">
               {featuredWorks.map((work, index) => (
-                <li key={`${work.title || "work"}-${index}`}>{work.title}</li>
+                <li key={`${work.title || "work"}-${index}`}>
+                  {work.title}
+                </li>
               ))}
             </ul>
           </div>
@@ -212,9 +199,9 @@ export function Footer({ metadata }: FooterProps) {
 
             <div className="space-y-4 text-xs text-[#A8A296]">
               {studioAddresses.map((studio, index) => (
-                <div key={`${studio.label || "studio"}-${index}`}>
+                <div key={`${studio.name || "studio"}-${index}`}>
                   <strong className="text-white block font-medium">
-                    {studio.label}
+                    {studio.name}
                   </strong>
 
                   <span className="text-[11px] leading-tight block">
@@ -262,28 +249,28 @@ export function Footer({ metadata }: FooterProps) {
 
         {/* Copyright, Salesupp Logo and Back to Top */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#807A70]">
-          <div>{copyrightText}</div>
+          <div>
+            © {new Date().getFullYear()} Soniya Potdarr Design Studio.
+            All rights reserved.
+          </div>
 
           <div className="flex items-center gap-2">
-          <span className="text-[#A8A296]">Managed by</span>
-            {/* Salesupp Logo */}
+            <span className="text-[#A8A296]">Managed by</span>
+
             <img
               src="/salesupp-logo.webp"
               alt="Salesupp"
               className="h-7 w-auto object-contain"
             />
 
-            {/* Back to Top */}
-            {backToTopLabel && (
-              <button
-                type="button"
-                onClick={scrollToTop}
-                className="flex items-center gap-1.5 text-[#C7C2B8] hover:text-[var(--color-terracotta)] transition-colors cursor-pointer"
-              >
-                <span>{backToTopLabel}</span>
-                <ArrowUp className="w-3.5 h-3.5" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="flex items-center gap-1.5 text-[#C7C2B8] hover:text-[var(--color-terracotta)] transition-colors cursor-pointer"
+            >
+              <span>Back to Top</span>
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       </div>

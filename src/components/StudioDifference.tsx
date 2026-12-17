@@ -221,15 +221,15 @@ export const StudioDifference: React.FC<StudioDifferenceProps> = ({
 
                   {/* Icon */}
                   <div className="relative z-10 flex items-center justify-between">
-                    <div className="w-11 h-11 rounded-2xl flex items-center justify-center p-2 bg-[#C26647] text-white shadow-md">
+                    <div className="w-11 h-11 rounded-2xl flex items-center justify-center bg-[#C26647] text-white shadow-md overflow-hidden">
                       {pillar.icon_image ? (
                         <img
                           src={pillar.icon_image}
                           alt={pillar.icon_alt || pillar.title}
-                          className="w-5 h-5 object-contain"
+                          className="w-7 h-7 object-contain brightness-0 invert"
                         />
                       ) : (
-                        <Icon className="w-5 h-5" />
+                        <Icon className="w-5 h-5" strokeWidth={2} />
                       )}
                     </div>
                   </div>
