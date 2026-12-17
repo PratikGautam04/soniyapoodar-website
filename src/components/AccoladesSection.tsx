@@ -385,20 +385,24 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
 
                       {/* Category Icon and Year */}
                       <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
-                        {item.icon_image ? (
-                          <div className="w-8 h-8 rounded-xl bg-white/90 backdrop-blur-md border border-white/40 flex items-center justify-center p-1.5 shadow-sm">
+                        <div className="w-9 h-9 rounded-xl bg-white/95 backdrop-blur-md border border-white/40 flex items-center justify-center shadow-sm">
+                          {item.icon_image ? (
                             <img
                               src={item.icon_image}
                               alt={item.icon_alt || item.category || ""}
-                              className="w-full h-full object-contain"
+                              className="w-5 h-5 object-contain brightness-0 saturate-100"
+                              style={{
+                                filter:
+                                  "brightness(0) saturate(100%) invert(48%) sepia(22%) saturate(1150%) hue-rotate(329deg) brightness(90%) contrast(85%)",
+                              }}
                               referrerPolicy="no-referrer"
                             />
-                          </div>
-                        ) : (
-                          <div className="w-8 h-8 rounded-xl bg-white/90 backdrop-blur-md border border-white/40 flex items-center justify-center shadow-sm">
-                            {getAccoladeIcon(item.category)}
-                          </div>
-                        )}
+                          ) : (
+                            <div className="text-[#C26647]">
+                              {getAccoladeIcon(item.category)}
+                            </div>
+                          )}
+                        </div>
 
                         {item.year && (
                           <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[11px] font-mono font-bold text-white border border-white/20">
@@ -408,13 +412,13 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
                       </div>
 
                       {/* Category and Location */}
-                      <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white text-[11px]">
-                        <span className="font-semibold tracking-wider uppercase text-amber-200 truncate pr-2">
+                      <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-white">
+                        <span className="font-bold tracking-wider uppercase text-[#F5D76E] text-[11px] truncate pr-2">
                           {item.category}
                         </span>
 
                         {item.location && (
-                          <span className="flex items-center gap-1 text-[10px] text-white/80 shrink-0">
+                          <span className="flex items-center gap-1 text-[10px] text-white/85 shrink-0">
                             <MapPin className="w-3 h-3 text-[#C26647]" />
                             {item.location}
                           </span>
@@ -460,6 +464,10 @@ export const AccoladesSection: React.FC<AccoladesSectionProps> = ({
                               src={item.badge_icon_image}
                               alt={item.badge_icon_alt || ""}
                               className="w-full h-full object-contain"
+                              style={{
+                                filter:
+                                  "brightness(0) saturate(100%) invert(48%) sepia(22%) saturate(1150%) hue-rotate(329deg) brightness(90%) contrast(85%)",
+                              }}
                               referrerPolicy="no-referrer"
                             />
                           </div>
