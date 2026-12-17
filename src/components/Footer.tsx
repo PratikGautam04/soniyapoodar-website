@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -200,9 +199,7 @@ export function Footer({ metadata }: FooterProps) {
 
             <ul className="space-y-2.5 text-xs text-[#A8A296]">
               {featuredWorks.map((work, index) => (
-                <li key={`${work.title || "work"}-${index}`}>
-                  {work.title}
-                </li>
+                <li key={`${work.title || "work"}-${index}`}>{work.title}</li>
               ))}
             </ul>
           </div>
@@ -263,20 +260,18 @@ export function Footer({ metadata }: FooterProps) {
           </div>
         </div>
 
-        {/* Copyright, Managed By and Back to Top */}
+        {/* Copyright, Salesupp Logo and Back to Top */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#807A70]">
           <div>{copyrightText}</div>
 
-          <div className="flex items-center gap-6">
-            {/* Managed by Salesupp */}
-            <div className="flex items-center gap-2">
-              <img
-                src="/salseupp-logo.png"
-                alt="Salesupp Logo"
-                className="h-5 w-auto object-contain"
-              />
-              <span className="text-[#A8A296]">Managed by Salesupp</span>
-            </div>
+          <div className="flex items-center gap-2">
+          <span className="text-[#A8A296]">Managed by</span>
+            {/* Salesupp Logo */}
+            <img
+              src="/salesupp-logo.webp"
+              alt="Salesupp"
+              className="h-7 w-auto object-contain"
+            />
 
             {/* Back to Top */}
             {backToTopLabel && (
