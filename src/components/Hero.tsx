@@ -220,25 +220,25 @@ export const Hero: React.FC<HeroProps> = ({ metadata }) => {
                   </a>
                 )}
               </div>
-
               {/* Hero Statistics */}
-              <div className="flex items-center gap-6 text-xs text-[#8C867A] pt-4 border-t border-[#EAE5DC] w-full max-w-md">
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-5 text-xs text-[#8C867A] pt-4 border-t border-[#EAE5DC] w-full max-w-md">
                 {heroStats.map((stat, idx) => (
-                  <React.Fragment key={(stat.value || "") + idx}>
-                    {idx > 0 && <div className="h-6 w-[1px] bg-[#DDD8CF]" />}
+                  <div
+                    key={(stat.value || "") + idx}
+                    className={`min-w-0 flex flex-col min-[380px]:flex-row min-[380px]:items-center gap-1 min-[380px]:gap-2 ${
+                      idx > 0 ? "border-l border-[#DDD8CF] pl-2 sm:pl-4" : ""
+                    }`}
+                  >
+                    <span className="font-display text-base sm:text-lg font-bold text-[#1C1A17] tabular-nums whitespace-nowrap">
+                      {stat.value}
+                    </span>
 
-                    <div className="flex items-center gap-2">
-                      <span className="font-display text-lg font-bold text-[#1C1A17] tabular-nums">
-                        {stat.value}
-                      </span>
-
-                      <span className="leading-tight">
-                        {stat.label_top}
-                        <br />
-                        {stat.label_bottom}
-                      </span>
-                    </div>
-                  </React.Fragment>
+                    <span className="text-[9px] sm:text-xs leading-tight break-words min-w-0">
+                      {stat.label_top}
+                      <br />
+                      {stat.label_bottom}
+                    </span>
+                  </div>
                 ))}
               </div>
             </ScrollReveal>
