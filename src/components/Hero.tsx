@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -148,7 +149,7 @@ export const Hero: React.FC<HeroProps> = ({ metadata }) => {
     );
   };
 
-  // Primary button destination remains fixed in code
+  // Scroll to portfolio
   const scrollToPortfolio = () => {
     document.getElementById("portfolio")?.scrollIntoView({
       behavior: "smooth",
@@ -160,10 +161,20 @@ export const Hero: React.FC<HeroProps> = ({ metadata }) => {
   return (
     <section
       id="home"
-      className="relative min-h-[92vh] lg:min-h-screen bg-[#FAF8F5] pt-32 pb-20 overflow-hidden flex items-center bg-topo-contour"
+      className="
+        relative
+        min-h-0 lg:min-h-screen
+        bg-[#FAF8F5]
+        pt-24 sm:pt-32
+        pb-12 lg:pb-20
+        overflow-hidden
+        flex items-center
+        bg-topo-contour
+      "
     >
-      <div className="max-w-7xl mx-auto px-6 w-full relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+
           {/* Hero Content */}
           <div className="lg:col-span-6 flex flex-col items-start">
             <ScrollReveal direction="up" distance={30} duration={800}>
@@ -184,7 +195,6 @@ export const Hero: React.FC<HeroProps> = ({ metadata }) => {
 
               {/* Hero Buttons */}
               <div className="flex flex-wrap items-center gap-4 sm:gap-6 mb-12">
-                {/* Primary button: fixed portfolio destination */}
                 {primaryButtonLabel && (
                   <button
                     type="button"
@@ -199,7 +209,6 @@ export const Hero: React.FC<HeroProps> = ({ metadata }) => {
                   </button>
                 )}
 
-                {/* Watch Reel button: always visible */}
                 {secondaryButtonLabel && (
                   <a
                     href={watchReelUrl || undefined}
@@ -220,6 +229,7 @@ export const Hero: React.FC<HeroProps> = ({ metadata }) => {
                   </a>
                 )}
               </div>
+
               {/* Hero Statistics */}
               <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-5 text-xs text-[#8C867A] pt-4 border-t border-[#EAE5DC] w-full max-w-md">
                 {heroStats.map((stat, idx) => (
@@ -245,127 +255,158 @@ export const Hero: React.FC<HeroProps> = ({ metadata }) => {
           </div>
 
           {/* Hero Project Carousel */}
-          <div className="lg:col-span-6 relative">
+          <div className="lg:col-span-6 relative w-full">
             <ScrollReveal
               direction="up"
               distance={35}
               duration={850}
               delay={150}
             >
-              <div className="relative rounded-[2.5rem] overflow-hidden shadow-2xl bg-[#E8E2D8] aspect-[4/3] sm:aspect-[1.15/1]">
-                <div className="absolute inset-0 overflow-hidden">
-                  {heroProjects.map((slide, index) => (
-                    <img
-                      key={index}
-                      src={slide.image}
-                      alt={slide.image_alt || slide.title}
-                      aria-hidden={index !== safeActiveSlide}
-                      className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-in-out motion-reduce:transition-none"
-                      style={{
-                        transform: `translateY(${
-                          (index - safeActiveSlide) * 100
-                        }%)`,
-                      }}
-                      referrerPolicy="no-referrer"
-                    />
-                  ))}
-                </div>
+              <div className="relative">
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
-
-                {currentSlide && (
-                  <div className="absolute bottom-6 left-6 sm:left-8 max-w-[62%] sm:max-w-[65%] text-white z-10 pointer-events-none">
-                    {currentSlide.category && (
-                      <span className="text-[11px] font-semibold tracking-widest uppercase text-[#E8A58D] block mb-1">
-                        {currentSlide.category}
-                      </span>
-                    )}
-
-                    <h3 className="font-display text-lg sm:text-xl font-medium leading-snug drop-shadow-xs">
-                      {currentSlide.title}
-                    </h3>
+                {/* Project Image */}
+                <div
+                  className="
+                    relative
+                    w-full
+                    rounded-[2rem] sm:rounded-[2.5rem]
+                    overflow-hidden
+                    shadow-2xl
+                    bg-[#E8E2D8]
+                    aspect-[5/4]
+                    sm:aspect-[1.15/1]
+                  "
+                >
+                  <div className="absolute inset-0 overflow-hidden">
+                    {heroProjects.map((slide, index) => (
+                      <img
+                        key={index}
+                        src={slide.image}
+                        alt={slide.image_alt || slide.title}
+                        aria-hidden={index !== safeActiveSlide}
+                        className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+                        style={{
+                          transform: `translateY(${
+                            (index - safeActiveSlide) * 100
+                          }%)`,
+                        }}
+                        referrerPolicy="no-referrer"
+                      />
+                    ))}
                   </div>
-                )}
 
-                {/* Carousel Controls */}
-                {heroProjects.length > 1 && (
-                  <div className="absolute top-6 right-6 z-20 flex flex-col items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handlePrev}
-                      className="w-9 h-9 rounded-full bg-white/80 hover:bg-white text-[#1C1A17] flex items-center justify-center backdrop-blur-md shadow-md cursor-pointer transition-transform hover:scale-105"
-                      aria-label="Previous image"
-                    >
-                      <ChevronUp className="w-4 h-4" />
-                    </button>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
 
-                    <div className="flex flex-col gap-2">
-                      {heroProjects.map((slide, index) => (
-                        <button
-                          key={index}
-                          type="button"
-                          onClick={() => setActiveSlide(index)}
-                          aria-label={`Select slide ${index + 1}`}
-                          aria-pressed={safeActiveSlide === index}
-                          className={`w-14 h-14 rounded-2xl overflow-hidden border-2 transition-all cursor-pointer shadow-md ${
-                            safeActiveSlide === index
-                              ? "border-[#C26647] scale-105"
-                              : "border-white/60 opacity-70 hover:opacity-100"
-                          }`}
-                        >
-                          <img
-                            src={slide.image}
-                            alt=""
-                            className="w-full h-full object-cover"
-                            referrerPolicy="no-referrer"
-                          />
-                        </button>
-                      ))}
+                  {/* Current Slide Content */}
+                  {currentSlide && (
+                    <div className="absolute bottom-5 left-5 sm:bottom-6 sm:left-8 max-w-[72%] sm:max-w-[65%] text-white z-10 pointer-events-none">
+                      {currentSlide.category && (
+                        <span className="text-[10px] sm:text-[11px] font-semibold tracking-widest uppercase text-[#E8A58D] block mb-1">
+                          {currentSlide.category}
+                        </span>
+                      )}
+
+                      <h3 className="font-display text-lg sm:text-xl font-medium leading-snug drop-shadow-xs">
+                        {currentSlide.title}
+                      </h3>
                     </div>
+                  )}
 
-                    <button
-                      type="button"
-                      onClick={handleNext}
-                      className="w-9 h-9 rounded-full bg-white/80 hover:bg-white text-[#1C1A17] flex items-center justify-center backdrop-blur-md shadow-md cursor-pointer transition-transform hover:scale-105"
-                      aria-label="Next image"
-                    >
-                      <ChevronDown className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-              </div>
+                  {/* Carousel Controls */}
+                  {heroProjects.length > 1 && (
+                    <div className="absolute top-3 right-3 sm:top-6 sm:right-6 z-20 flex flex-col items-center gap-1 sm:gap-3">
 
-              {/* Circular Portfolio Stamp */}
-              <button
-                type="button"
-                onClick={scrollToPortfolio}
-                title="Explore Portfolio"
-                aria-label="Explore Portfolio"
-                className="absolute -bottom-8 right-6 sm:right-10 lg:right-12 z-30 flex items-center justify-center cursor-pointer group hover:scale-105 transition-transform duration-300"
-              >
-                <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#C26647] text-white flex items-center justify-center shadow-2xl border-2 border-white/20">
-                  <svg
-                    className="w-full h-full p-2 animate-spin-slow"
-                    viewBox="0 0 100 100"
-                  >
-                    <path
-                      id="circlePath"
-                      d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
-                      fill="none"
-                    />
+                      {/* Previous Button */}
+                      <button
+                        type="button"
+                        onClick={handlePrev}
+                        className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-white text-[#1C1A17] flex items-center justify-center backdrop-blur-md shadow-md cursor-pointer transition-transform hover:scale-105 shrink-0"
+                        aria-label="Previous image"
+                      >
+                        <ChevronUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      </button>
 
-                    <text className="text-[9.5px] uppercase font-bold tracking-[0.24em] fill-white">
-                      <textPath href="#circlePath" startOffset="0%">
-                        {stampText}
-                      </textPath>
-                    </text>
-                  </svg>
+                      {/* Project Thumbnails */}
+                      <div className="flex flex-col gap-1 sm:gap-2">
+                        {heroProjects.map((slide, index) => (
+                          <button
+                            key={index}
+                            type="button"
+                            onClick={() => setActiveSlide(index)}
+                            aria-label={`Select slide ${index + 1}`}
+                            aria-pressed={safeActiveSlide === index}
+                            className={`w-9 h-9 sm:w-14 sm:h-14 rounded-lg sm:rounded-2xl overflow-hidden border-2 transition-all cursor-pointer shadow-md shrink-0 ${
+                              safeActiveSlide === index
+                                ? "border-[#C26647] scale-105"
+                                : "border-white/60 opacity-70 hover:opacity-100"
+                            }`}
+                          >
+                            <img
+                              src={slide.image}
+                              alt=""
+                              className="w-full h-full object-cover"
+                              referrerPolicy="no-referrer"
+                            />
+                          </button>
+                        ))}
+                      </div>
 
-                  <div className="absolute inset-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-                    <ArrowUpRight className="w-6 h-6 text-white" />
-                  </div>
+                      {/* Next Button */}
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/90 hover:bg-white text-[#1C1A17] flex items-center justify-center backdrop-blur-md shadow-md cursor-pointer transition-transform hover:scale-105 shrink-0"
+                        aria-label="Next image"
+                      >
+                        <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </button>
+
+                {/* Circular Portfolio Stamp - Hidden on Mobile */}
+                <button
+                  type="button"
+                  onClick={scrollToPortfolio}
+                  title="Explore Portfolio"
+                  aria-label="Explore Portfolio"
+                  className="
+                    hidden sm:flex
+                    absolute
+                    -bottom-8 right-10
+                    lg:right-12
+                    z-30
+                    items-center justify-center
+                    cursor-pointer
+                    group
+                    hover:scale-105
+                    transition-transform duration-300
+                  "
+                >
+                  <div className="relative w-32 h-32 rounded-full bg-[#C26647] text-white flex items-center justify-center shadow-2xl border-2 border-white/20">
+                    <svg
+                      className="w-full h-full p-2 animate-spin-slow"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        id="circlePath"
+                        d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
+                        fill="none"
+                      />
+
+                      <text className="text-[9.5px] uppercase font-bold tracking-[0.24em] fill-white">
+                        <textPath href="#circlePath" startOffset="0%">
+                          {stampText}
+                        </textPath>
+                      </text>
+                    </svg>
+
+                    <div className="absolute inset-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+                      <ArrowUpRight className="w-6 h-6 text-white" />
+                    </div>
+                  </div>
+                </button>
+              </div>
             </ScrollReveal>
           </div>
         </div>
