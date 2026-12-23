@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -167,6 +166,45 @@ const DEFAULT_PORTALS: OfficialPortals = {
   global_url: "https://www.soniyapotdarr.com/",
 };
 
+const getInstagramProfile = (value?: string) => {
+  const input = value?.trim();
+
+  if (!input) return { url: "", label: "Instagram" };
+
+  // Full Instagram URLs stay visible exactly as entered, while opening
+  // the corresponding Instagram profile when clicked.
+  if (/^(https?:\/\/)?(www\.)?instagram\.com\//i.test(input)) {
+    try {
+      const normalizedUrl = /^https?:\/\//i.test(input)
+        ? input
+        : `https://${input}`;
+      const parsedUrl = new URL(normalizedUrl);
+      const username = parsedUrl.pathname.split("/").filter(Boolean)[0];
+
+      if (!username) return { url: "", label: input };
+
+      return {
+        url: `https://www.instagram.com/${username}/`,
+        label: input,
+      };
+    } catch {
+      return { url: "", label: input };
+    }
+  }
+
+  // A username with or without @ is displayed with @ and opens its profile.
+  const username = input.replace(/^@/, "").replace(/^\/+|\/+$/g, "");
+
+  if (!/^[A-Za-z0-9._]+$/.test(username)) {
+    return { url: "", label: input };
+  }
+
+  return {
+    url: `https://www.instagram.com/${username}/`,
+    label: `@${username}`,
+  };
+};
+
 export function ContactSection({ metadata, initialData }: ContactSectionProps) {
   const section = getSection(metadata, "contact");
 
@@ -192,17 +230,28 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
   // Read dropdown options from the consultation card metadata.
   // Expected value: a JSON array of option strings.
   // Read project typology options from metadata.
-const projectTypeOptions = (() => {
-  const value = form.project_typology_options;
+  const projectTypeOptions = (() => {
+    const value = form.project_typology_options;
 
-  if (value?.trim()) {
-    // First support JSON array values.
-    try {
-      const parsed = JSON.parse(value);
+    if (value?.trim()) {
+      // First support JSON array values.
+      try {
+        const parsed = JSON.parse(value);
 
-      if (Array.isArray(parsed)) {
-        const options = parsed
-          .filter((item): item is string => typeof item === "string")
+        if (Array.isArray(parsed)) {
+          const options = parsed
+            .filter((item): item is string => typeof item === "string")
+            .map((item) => item.trim())
+            .filter(Boolean);
+
+          if (options.length > 0) {
+            return [...new Set(options)];
+          }
+        }
+      } catch {
+        // Also support comma-separated values.
+        const options = value
+          .split(",")
           .map((item) => item.trim())
           .filter(Boolean);
 
@@ -210,37 +259,27 @@ const projectTypeOptions = (() => {
           return [...new Set(options)];
         }
       }
-    } catch {
-      // Also support comma-separated values.
-      const options = value
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
-
-      if (options.length > 0) {
-        return [...new Set(options)];
-      }
     }
-  }
 
-  // Support repeatable Card metadata with option_label.
-  const optionCards = getCardJsonData(
-    getField(section, "project_typology_options")
-  );
+    // Support repeatable Card metadata with option_label.
+    const optionCards = getCardJsonData(
+      getField(section, "project_typology_options"),
+    );
 
-  const cardOptions = optionCards
-    .map((card) => String(card.option_label || "").trim())
-    .filter(Boolean);
+    const cardOptions = optionCards
+      .map((card) => String(card.option_label || "").trim())
+      .filter(Boolean);
 
-  return cardOptions.length > 0
-    ? [...new Set(cardOptions)]
-    : DEFAULT_PROJECT_TYPES;
-})();
+    return cardOptions.length > 0
+      ? [...new Set(cardOptions)]
+      : DEFAULT_PROJECT_TYPES;
+  })();
 
-  const firstProjectType =
-    projectTypeOptions.includes(initialData?.projectType || "")
-      ? initialData?.projectType || projectTypeOptions[0]
-      : projectTypeOptions[0];
+  const firstProjectType = projectTypeOptions.includes(
+    initialData?.projectType || "",
+  )
+    ? initialData?.projectType || projectTypeOptions[0]
+    : projectTypeOptions[0];
 
   const [formData, setFormData] = useState<ContactFormData>({
     fullName: "",
@@ -319,32 +358,36 @@ const projectTypeOptions = (() => {
 
   const cleanPhoneNumber = (number: string) => number.replace(/\D/g, "");
 
-  const whatsappMessage =direct.whatsapp_message || DEFAULT_DIRECT.whatsapp_message!;
+  const whatsappMessage =
+    direct.whatsapp_message || DEFAULT_DIRECT.whatsapp_message!;
 
   // Platform names and icons are fixed. Account names and URLs come from metadata.
   // Read all four portal URLs directly from metadata.
-const socialLinks = [
-  {
-    label: "Instagram",
-    url: portals.instagram_one_url,
-    icon: Instagram,
-  },
-  {
-    label: "Instagram",
-    url: portals.instagram_two_url,
-    icon: Instagram,
-  },
-  {
-    label: "SASH Design",
-    url: portals.sparkle_url,
-    icon: Sparkles,
-  },
-  {
-    label: "Website",
-    url: portals.global_url,
-    icon: Globe,
-  },
-];
+  const instagramOne = getInstagramProfile(portals.instagram_one_url);
+  const instagramTwo = getInstagramProfile(portals.instagram_two_url);
+
+  const socialLinks = [
+    {
+      label: instagramOne.label,
+      url: instagramOne.url,
+      icon: Instagram,
+    },
+    {
+      label: instagramTwo.label,
+      url: instagramTwo.url,
+      icon: Instagram,
+    },
+    {
+      label: "SASH Design",
+      url: portals.sparkle_url,
+      icon: Sparkles,
+    },
+    {
+      label: "Website",
+      url: portals.global_url,
+      icon: Globe,
+    },
+  ];
 
   return (
     <section
@@ -487,7 +530,10 @@ const socialLinks = [
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-5 text-xs">
                     {formError && (
-                      <p role="alert" className="text-xs text-red-600 font-medium">
+                      <p
+                        role="alert"
+                        className="text-xs text-red-600 font-medium"
+                      >
                         {formError}
                       </p>
                     )}
@@ -703,7 +749,7 @@ const socialLinks = [
                   <div className="space-y-3 text-xs text-[#38342D]">
                     {socialLinks.map((social, index) => {
                       const Icon = social.icon;
-                     const displayName = social.url || social.label;
+                      const displayName = social.label;
 
                       return (
                         <div
