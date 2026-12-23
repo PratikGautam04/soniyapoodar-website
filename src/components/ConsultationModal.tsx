@@ -23,6 +23,15 @@ interface FormData {
   notes: string;
 }
 
+const PROJECT_TYPE_OPTIONS = [
+  "Luxury Residence / Villa",
+  "Boutique Hotel & Banquet",
+  "Auditorium & Convention Hall",
+  "University Library / Institutional",
+  "Wellness Spa & Resort",
+  "SASH Bespoke Art & Mandir",
+];
+
 export const ConsultationModal = ({
   isOpen,
   onClose,
@@ -70,10 +79,6 @@ export const ConsultationModal = ({
   const projectTypeLabel =
     getFieldValue(modalSection, "project_type_label") || "Project Typology";
 
-  const projectTypePlaceholder =
-    getFieldValue(modalSection, "project_type_placeholder") ||
-    "e.g. Auditorium, Hotel, Villa";
-
   const locationLabel =
     getFieldValue(modalSection, "location_label") || "City / Location";
 
@@ -112,14 +117,17 @@ export const ConsultationModal = ({
   const doneButtonLabel =
     getFieldValue(modalSection, "done_button_label") || "Done";
 
+  // Set a valid dropdown value.
+  const initialProjectType = PROJECT_TYPE_OPTIONS.includes(prefillProject || "")
+    ? prefillProject!
+    : PROJECT_TYPE_OPTIONS[0];
+
   const [formData, setFormData] = useState<FormData>({
     name: "",
     phone: "",
     email: "",
     location: "",
-    projectType: prefillProject
-      ? `Inquiry regarding ${prefillProject}`
-      : "Luxury Residence / Villa",
+    projectType: initialProjectType,
     notes: prefillProject
       ? `Interested in discussing architecture similar to ${prefillProject}.`
       : "",
@@ -128,13 +136,15 @@ export const ConsultationModal = ({
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState("");
 
-  // Update project details when selected project changes.
+  // Update project notes when a selected project changes.
   useEffect(() => {
     if (!prefillProject) return;
 
     setFormData((prev) => ({
       ...prev,
-      projectType: `Inquiry regarding ${prefillProject}`,
+      projectType: PROJECT_TYPE_OPTIONS.includes(prefillProject)
+        ? prefillProject
+        : prev.projectType,
       notes: `Interested in discussing architecture similar to ${prefillProject}.`,
     }));
   }, [prefillProject]);
@@ -334,15 +344,19 @@ export const ConsultationModal = ({
                   {projectTypeLabel}
                 </label>
 
-                <input
-                  type="text"
-                  placeholder={projectTypePlaceholder}
+                <select
                   value={formData.projectType}
                   onChange={(event) =>
                     handleInputChange("projectType", event.target.value)
                   }
-                  className="w-full px-4 py-3 bg-[#FAF8F5] border border-[#E2DDD3] focus:border-[#C26647] rounded-xl text-[#1C1A17] outline-none"
-                />
+                  className="w-full px-4 py-3 bg-[#FAF8F5] border border-[#E2DDD3] focus:border-[#C26647] rounded-xl text-[#1C1A17] outline-none cursor-pointer"
+                >
+                  {PROJECT_TYPE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>

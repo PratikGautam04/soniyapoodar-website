@@ -87,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div className="flex flex-col min-w-0">
             <span className="font-display tracking-[0.08em] sm:tracking-[0.10em] text-sm sm:text-xl font-bold text-[#1C1A17] uppercase whitespace-nowrap">
-              Soniya Poodar
+              Soniya Potdarr
             </span>
 
             <span className="text-[8px] sm:text-[9px] tracking-[0.20em] sm:tracking-[0.25em] text-[#8C867A] uppercase -mt-0.5 font-medium">
