@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 
 @layer base {
@@ -83,7 +82,7 @@
     radial-gradient(
       circle at 50% 50%,
       transparent 80%,
-      rgba(200, 192, 180, 0.10) 81%,
+      rgba(200, 192, 180, 0.1) 81%,
       transparent 82%
     );
 }
@@ -145,5 +144,15 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes projectProgress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
   }
 }

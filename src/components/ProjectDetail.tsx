@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -48,14 +47,12 @@ export function ProjectDetail({
       }
 
       if (event.key === "ArrowRight") {
-        setActiveImage((current) =>
-          ((current ?? 0) + 1) % images.length
-        );
+        setActiveImage((current) => ((current ?? 0) + 1) % images.length);
       }
 
       if (event.key === "ArrowLeft") {
-        setActiveImage((current) =>
-          ((current ?? 0) + images.length - 1) % images.length
+        setActiveImage(
+          (current) => ((current ?? 0) + images.length - 1) % images.length,
         );
       }
     };
@@ -67,10 +64,14 @@ export function ProjectDetail({
     };
   }, [activeImage, images.length]);
 
+  // Calculate a responsive font size based on the project title length.
+  const titleLength = Math.max(project.title.trim().length, 1);
+
+  const titleFontSize = `clamp(1rem, ${100 / titleLength}vw, 4.5rem)`;
+
   return (
     <article className="pt-24 sm:pt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-
         {/* Back to Projects */}
         <Link
           href="/#portfolio"
@@ -82,7 +83,7 @@ export function ProjectDetail({
 
         {/* Project Hero */}
         <section className="relative overflow-hidden rounded-[28px] sm:rounded-[36px] min-h-[340px] sm:min-h-[480px] lg:min-h-[590px] flex items-end bg-[#181614]">
-
+          {/* Background Image */}
           {project.image && (
             <img
               src={project.image}
@@ -91,17 +92,24 @@ export function ProjectDetail({
             />
           )}
 
+          {/* Image Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
-          <div className="relative text-white p-6 sm:p-10 lg:p-14 max-w-4xl">
-
+          {/* Banner Content */}
+          <div className="relative z-10 text-white w-full min-w-0 p-5 sm:p-10 lg:p-14">
             {project.category && (
               <span className="inline-block rounded-full bg-white/15 px-4 py-2 text-xs uppercase tracking-wider mb-4">
                 {project.categoryLabel || project.category}
               </span>
             )}
 
-            <h1 className="font-display font-bold text-4xl sm:text-6xl lg:text-7xl leading-tight">
+            {/* Single-line Responsive Project Title */}
+            <h1
+              className="font-display font-bold whitespace-nowrap leading-tight tracking-tight w-full"
+              style={{
+                fontSize: titleFontSize,
+              }}
+            >
               {project.title}
             </h1>
 
@@ -110,13 +118,11 @@ export function ProjectDetail({
                 {project.location}
               </p>
             )}
-
           </div>
         </section>
 
         {/* Project Overview */}
         <section className="py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-
           <div>
             <span className="text-[var(--color-terracotta)] uppercase tracking-widest text-xs font-bold">
               Project Overview
@@ -144,7 +150,6 @@ export function ProjectDetail({
 
           {/* Project Walkthrough */}
           <div className="rounded-[24px] overflow-hidden bg-[#181614] aspect-video relative">
-
             {project.videoUrl ? (
               <video
                 controls
@@ -177,14 +182,12 @@ export function ProjectDetail({
                 </div>
               </>
             )}
-
           </div>
         </section>
 
         {/* Project Gallery */}
         {images.length > 0 && (
           <section className="border-t border-[#EAE5DC] py-14 sm:py-20">
-
             <span className="text-[var(--color-terracotta)] uppercase tracking-widest text-xs font-bold">
               Visual Portfolio
             </span>
@@ -194,7 +197,6 @@ export function ProjectDetail({
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 auto-rows-[220px] sm:auto-rows-[240px] lg:auto-rows-[260px]">
-
               {images.map((image, index) => (
                 <button
                   type="button"
@@ -217,7 +219,6 @@ export function ProjectDetail({
                   />
                 </button>
               ))}
-
             </div>
           </section>
         )}
@@ -225,7 +226,6 @@ export function ProjectDetail({
         {/* Related Projects */}
         {relatedProjects.length > 0 && (
           <section className="border-t border-[#EAE5DC] py-14 sm:py-20">
-
             <span className="text-[var(--color-terracotta)] uppercase tracking-widest text-xs font-bold">
               Explore More
             </span>
@@ -235,7 +235,6 @@ export function ProjectDetail({
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-
               {relatedProjects.map((item) => (
                 <Link
                   key={item.id}
@@ -250,7 +249,6 @@ export function ProjectDetail({
                   />
 
                   <div className="flex justify-between gap-3 items-center pt-5 pb-2">
-
                     <div>
                       <p className="text-xs text-[#736D62]">
                         {item.categoryLabel || item.category}
@@ -264,15 +262,12 @@ export function ProjectDetail({
                     <span className="bg-[var(--color-terracotta)] rounded-full text-white p-3 shrink-0">
                       <ArrowUpRight size={19} />
                     </span>
-
                   </div>
                 </Link>
               ))}
-
             </div>
           </section>
         )}
-
       </div>
 
       {/* Gallery Lightbox */}
@@ -300,9 +295,7 @@ export function ProjectDetail({
             onClick={(event) => {
               event.stopPropagation();
 
-              setActiveImage(
-                (activeImage + images.length - 1) % images.length
-              );
+              setActiveImage((activeImage + images.length - 1) % images.length);
             }}
           >
             <ChevronLeft />
@@ -322,9 +315,7 @@ export function ProjectDetail({
             onClick={(event) => {
               event.stopPropagation();
 
-              setActiveImage(
-                (activeImage + 1) % images.length
-              );
+              setActiveImage((activeImage + 1) % images.length);
             }}
           >
             <ChevronRight />
@@ -335,7 +326,6 @@ export function ProjectDetail({
           </span>
         </div>
       )}
-
     </article>
   );
 }

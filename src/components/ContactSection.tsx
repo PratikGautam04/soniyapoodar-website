@@ -8,8 +8,8 @@ import {
   CheckCircle2,
   MessageSquare,
   Instagram,
-  Globe,
-  Sparkles,
+  Linkedin,
+  Youtube,
 } from "lucide-react";
 
 import type { MetadataValues } from "@/types/metadata";
@@ -88,10 +88,9 @@ interface SocialLink {
 
 interface OfficialPortals {
   title?: string;
-  instagram_one_url?: string;
-  instagram_two_url?: string;
-  sparkle_url?: string;
-  global_url?: string;
+  instagram_url?: string;
+  linkedin_url?: string;
+  youtube_url?: string;
 }
 
 const DEFAULT_PROJECT_TYPES = [
@@ -160,48 +159,101 @@ const DEFAULT_DIRECT: DirectAtelier = {
 
 const DEFAULT_PORTALS: OfficialPortals = {
   title: "Official Digital Portals",
-  instagram_one_url: "https://www.instagram.com/soniya_potdarr/",
-  instagram_two_url: "https://www.instagram.com/soniyapotdarrofficial/",
-  sparkle_url: "",
-  global_url: "https://www.soniyapotdarr.com/",
 };
 
-const getInstagramProfile = (value?: string) => {
-  const input = value?.trim();
+type SocialPlatform = "instagram" | "linkedin" | "youtube";
 
-  if (!input) return { url: "", label: "Instagram" };
+interface SocialProfile {
+  url: string;
+  label: string;
+}
 
-  // Full Instagram URLs stay visible exactly as entered, while opening
-  // the corresponding Instagram profile when clicked.
-  if (/^(https?:\/\/)?(www\.)?instagram\.com\//i.test(input)) {
+/**
+ * Accepts a full URL, a www URL, an @handle, or a plain username.
+ * - Full URLs are displayed as @handle, but the original URL is used on click.
+ * - @handles are displayed with @.
+ * - Plain usernames are displayed without @.
+ */
+const getSocialProfile = (
+  value: string | undefined,
+  platform: SocialPlatform,
+): SocialProfile => {
+  const input = value?.trim() || "";
+
+  if (!input) return { url: "", label: "" };
+
+  const domains: Record<SocialPlatform, string[]> = {
+    instagram: ["instagram.com", "www.instagram.com"],
+    linkedin: ["linkedin.com", "www.linkedin.com", "in.linkedin.com"],
+    youtube: ["youtube.com", "www.youtube.com", "youtu.be"],
+  };
+
+  const looksLikeUrl =
+    /^(https?:\/\/|www\.)/i.test(input) ||
+    /^(instagram\.com|linkedin\.com|in\.linkedin\.com|youtube\.com|youtu\.be)\//i.test(
+      input,
+    );
+
+  if (looksLikeUrl) {
     try {
+      // Add https only when the client enters a URL without a protocol.
       const normalizedUrl = /^https?:\/\//i.test(input)
         ? input
         : `https://${input}`;
       const parsedUrl = new URL(normalizedUrl);
-      const username = parsedUrl.pathname.split("/").filter(Boolean)[0];
+      const hostname = parsedUrl.hostname.toLowerCase();
 
-      if (!username) return { url: "", label: input };
+      if (!domains[platform].includes(hostname)) {
+        return { url: "", label: input };
+      }
 
-      return {
-        url: `https://www.instagram.com/${username}/`,
-        label: input,
-      };
+      const segments = parsedUrl.pathname.split("/").filter(Boolean);
+      let handle = "";
+
+      if (platform === "instagram") {
+        handle = segments[0] || "";
+      } else if (platform === "linkedin") {
+        const profileIndex = segments.findIndex((segment) =>
+          ["in", "company", "school"].includes(segment.toLowerCase()),
+        );
+        handle = profileIndex >= 0 ? segments[profileIndex + 1] || "" : "";
+      } else {
+        if (segments[0]?.startsWith("@")) {
+          handle = segments[0].slice(1);
+        } else if (
+          ["channel", "c", "user"].includes(segments[0]?.toLowerCase())
+        ) {
+          handle = segments[1] || "";
+        }
+      }
+
+      // Show a recognizable account handle for full profile URLs.
+      const label = handle ? `@${decodeURIComponent(handle)}` : input;
+
+      // Preserve http:// or https:// exactly as supplied for the click target.
+      return { url: normalizedUrl, label };
     } catch {
       return { url: "", label: input };
     }
   }
 
-  // A username with or without @ is displayed with @ and opens its profile.
-  const username = input.replace(/^@/, "").replace(/^\/+|\/+$/g, "");
+  // @username stays @username; a plain username stays without @.
+  const hasAtPrefix = input.startsWith("@");
+  const username = hasAtPrefix ? input.slice(1) : input;
 
-  if (!/^[A-Za-z0-9._]+$/.test(username)) {
+  if (!/^[A-Za-z0-9._-]+$/.test(username)) {
     return { url: "", label: input };
   }
 
+  const profileUrls: Record<SocialPlatform, string> = {
+    instagram: `https://www.instagram.com/${username}/`,
+    linkedin: `https://www.linkedin.com/in/${username}/`,
+    youtube: `https://www.youtube.com/@${username}`,
+  };
+
   return {
-    url: `https://www.instagram.com/${username}/`,
-    label: `@${username}`,
+    url: profileUrls[platform],
+    label: input,
   };
 };
 
@@ -361,31 +413,28 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
   const whatsappMessage =
     direct.whatsapp_message || DEFAULT_DIRECT.whatsapp_message!;
 
-  // Platform names and icons are fixed. Account names and URLs come from metadata.
-  // Read all four portal URLs directly from metadata.
-  const instagramOne = getInstagramProfile(portals.instagram_one_url);
-  const instagramTwo = getInstagramProfile(portals.instagram_two_url);
+  // Platform names and icons are fixed; account values come from metadata.
+  // Display full URLs as @handles, preserve @username, and keep plain names plain.
+  const instagram = getSocialProfile(portals.instagram_url, "instagram");
+  const linkedin = getSocialProfile(portals.linkedin_url, "linkedin");
+  const youtube = getSocialProfile(portals.youtube_url, "youtube");
 
+  // Always render all three platforms, even before URLs are added in metadata.
   const socialLinks = [
     {
-      label: instagramOne.label,
-      url: instagramOne.url,
+      label: instagram.label || "Instagram",
+      url: instagram.url,
       icon: Instagram,
     },
     {
-      label: instagramTwo.label,
-      url: instagramTwo.url,
-      icon: Instagram,
+      label: linkedin.label || "LinkedIn",
+      url: linkedin.url,
+      icon: Linkedin,
     },
     {
-      label: "SASH Design",
-      url: portals.sparkle_url,
-      icon: Sparkles,
-    },
-    {
-      label: "Website",
-      url: portals.global_url,
-      icon: Globe,
+      label: youtube.label || "YouTube",
+      url: youtube.url,
+      icon: Youtube,
     },
   ];
 
@@ -763,7 +812,7 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
                               href={social.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-medium hover:text-[var(--color-terracotta)] transition-colors"
+                              className="min-w-0 flex-1 break-all font-medium hover:text-[var(--color-terracotta)] transition-colors"
                             >
                               {displayName}
                             </a>
