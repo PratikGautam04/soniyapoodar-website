@@ -420,20 +420,21 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
   const youtube = getSocialProfile(portals.youtube_url, "youtube");
 
   // Always render all three platforms, even before URLs are added in metadata.
+
   const socialLinks = [
     {
-      label: instagram.label || "Instagram",
-      url: instagram.url,
+      label: "Instagram",
+      url: "https://www.instagram.com/soniyapotdarrofficial/",
       icon: Instagram,
     },
     {
-      label: linkedin.label || "LinkedIn",
-      url: linkedin.url,
+      label: "LinkedIn",
+      url: "https://www.linkedin.com/in/soniyapotdarr/",
       icon: Linkedin,
     },
     {
-      label: youtube.label || "YouTube",
-      url: youtube.url,
+      label: "YouTube",
+      url: "https://www.youtube.com/@soniyapotdarofficial",
       icon: Youtube,
     },
   ];
@@ -789,37 +790,47 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
                     </div>
                   </div>
                 </div>
-
+                {/* Official Digital Portals */}
                 <div className="bg-white border border-[#EAE5DC] p-8 rounded-3xl shadow-sm">
                   <span className="text-xs font-semibold tracking-widest uppercase text-[var(--color-terracotta)] block mb-4">
                     {portals.title}
                   </span>
 
                   <div className="space-y-3 text-xs text-[#38342D]">
-                    {socialLinks.map((social, index) => {
+                    {[
+                      {
+                        label: "Instagram",
+                        url: "https://www.instagram.com/soniyapotdarrofficial/",
+                        icon: Instagram,
+                      },
+                      {
+                        label: "LinkedIn",
+                        url: "https://www.linkedin.com/in/soniyapotdarr/",
+                        icon: Linkedin,
+                      },
+                      {
+                        label: "YouTube",
+                        url: "https://www.youtube.com/@soniyapotdarofficial",
+                        icon: Youtube,
+                      },
+                    ].map((social) => {
                       const Icon = social.icon;
-                      const displayName = social.label;
 
                       return (
-                        <div
-                          key={`${social.label}-${index}`}
-                          className="flex items-center gap-3 p-3 bg-[#FAF8F5] rounded-xl border border-[#EFEBE3]"
+                        <a
+                          key={social.label}
+                          href={social.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`Visit ${social.label} profile`}
+                          className="flex items-center gap-3 p-3 bg-[#FAF8F5] rounded-xl border border-[#EFEBE3] font-medium hover:text-[var(--color-terracotta)] transition-colors"
                         >
                           <Icon className="w-4 h-4 text-[var(--color-terracotta)] shrink-0" />
 
-                          {social.url ? (
-                            <a
-                              href={social.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="min-w-0 flex-1 break-all font-medium hover:text-[var(--color-terracotta)] transition-colors"
-                            >
-                              {displayName}
-                            </a>
-                          ) : (
-                            <span className="font-medium">{displayName}</span>
-                          )}
-                        </div>
+                          <span className="min-w-0 flex-1 break-all underline underline-offset-2">
+                            {social.url}
+                          </span>
+                        </a>
                       );
                     })}
                   </div>
