@@ -1,5 +1,5 @@
 
-import { API_CONFIG } from "@/config/api";
+import { API_CONFIG } from "@/config/constants";
 import {
   CardItem,
   MetadataField,
