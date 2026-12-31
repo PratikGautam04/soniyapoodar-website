@@ -227,19 +227,19 @@ const getSocialProfile = (
         }
       }
 
-      // Show a recognizable account handle for full profile URLs.
-      const label = handle ? `@${decodeURIComponent(handle)}` : input;
+      // Display the username consistently with a single @ prefix.
+      const cleanHandle = handle ? decodeURIComponent(handle).replace(/^@+/, "") : "";
+      const label = cleanHandle ? `@${cleanHandle}` : input;
 
-      // Preserve http:// or https:// exactly as supplied for the click target.
+      // Preserve the supplied profile URL as the click destination.
       return { url: normalizedUrl, label };
     } catch {
       return { url: "", label: input };
     }
   }
 
-  // @username stays @username; a plain username stays without @.
-  const hasAtPrefix = input.startsWith("@");
-  const username = hasAtPrefix ? input.slice(1) : input;
+  // Accept plain usernames and @usernames; always display @username.
+  const username = input.replace(/^@+/, "");
 
   if (!/^[A-Za-z0-9._-]+$/.test(username)) {
     return { url: "", label: input };
@@ -253,7 +253,7 @@ const getSocialProfile = (
 
   return {
     url: profileUrls[platform],
-    label: input,
+    label: `@${username}`,
   };
 };
 
@@ -413,31 +413,25 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
   const whatsappMessage =
     direct.whatsapp_message || DEFAULT_DIRECT.whatsapp_message!;
 
-  // Platform names and icons are fixed; account values come from metadata.
-  // Display full URLs as @handles, preserve @username, and keep plain names plain.
-  const instagram = getSocialProfile(portals.instagram_url, "instagram");
-  const linkedin = getSocialProfile(portals.linkedin_url, "linkedin");
-  const youtube = getSocialProfile(portals.youtube_url, "youtube");
-
-  // Always render all three platforms, even before URLs are added in metadata.
-
+  // Social profile URLs are read from ECOM Admin metadata.
+  // Display usernames as @username while keeping the profile URL clickable.
   const socialLinks = [
     {
-      label: "Instagram",
-      url: "https://www.instagram.com/soniyapotdarrofficial/",
+      platform: "instagram" as const,
+      profile: getSocialProfile(portals.instagram_url, "instagram"),
       icon: Instagram,
     },
     {
-      label: "LinkedIn",
-      url: "https://www.linkedin.com/in/soniyapotdarr/",
+      platform: "linkedin" as const,
+      profile: getSocialProfile(portals.linkedin_url, "linkedin"),
       icon: Linkedin,
     },
     {
-      label: "YouTube",
-      url: "https://www.youtube.com/@soniyapotdarofficial",
+      platform: "youtube" as const,
+      profile: getSocialProfile(portals.youtube_url, "youtube"),
       icon: Youtube,
     },
-  ];
+  ].filter((social) => social.profile.url && social.profile.label);
 
   return (
     <section
@@ -797,38 +791,22 @@ export function ContactSection({ metadata, initialData }: ContactSectionProps) {
                   </span>
 
                   <div className="space-y-3 text-xs text-[#38342D]">
-                    {[
-                      {
-                        label: "Instagram",
-                        url: "https://www.instagram.com/soniyapotdarrofficial/",
-                        icon: Instagram,
-                      },
-                      {
-                        label: "LinkedIn",
-                        url: "https://www.linkedin.com/in/soniyapotdarr/",
-                        icon: Linkedin,
-                      },
-                      {
-                        label: "YouTube",
-                        url: "https://www.youtube.com/@soniyapotdarofficial",
-                        icon: Youtube,
-                      },
-                    ].map((social) => {
+                    {socialLinks.map((social) => {
                       const Icon = social.icon;
 
                       return (
                         <a
-                          key={social.label}
-                          href={social.url}
+                          key={social.platform}
+                          href={social.profile.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          title={`Visit ${social.label} profile`}
+                          title={`Visit ${social.platform} profile`}
                           className="flex items-center gap-3 p-3 bg-[#FAF8F5] rounded-xl border border-[#EFEBE3] font-medium hover:text-[var(--color-terracotta)] transition-colors"
                         >
                           <Icon className="w-4 h-4 text-[var(--color-terracotta)] shrink-0" />
 
                           <span className="min-w-0 flex-1 break-all underline underline-offset-2">
-                            {social.url}
+                            {social.profile.label}
                           </span>
                         </a>
                       );
